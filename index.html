@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="description" content="Brass Balance — a tactile offline brass-and-wood balance scale that builds algebraic equality intuition for learners aged 7–12.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Brass Balance">
+  <meta property="og:description" content="Explore equations with a physical brass-and-wood balance scale. Subtract or divide both sides equally and hear the brass chime at balance.">
+  <title>Brass Balance</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./levels.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle">Brass Balance</strong>
+        <span class="ver-meta" dir="ltr">
+          <small id="version">v001</small>
+          <small class="beta-tag">· Beta</small>
+          <small class="author-tag">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="shareBtn" type="button" class="icon-btn" aria-label="Share link" title="Share link">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="m7 8 5-5 5 5"></path>
+            <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path>
+          </svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="mode-bar" aria-label="Mode and level">
+      <div class="segmented" role="tablist">
+        <button id="modeChallenges" type="button" role="tab" aria-selected="true" data-text="modeChallenges">Challenges</button>
+        <button id="modeSandbox" type="button" role="tab" aria-selected="false" data-text="modeSandbox">Sandbox</button>
+      </div>
+
+      <div id="levelNav" class="level-nav" dir="ltr">
+        <button id="prevLevel" type="button" class="nav-arrow" aria-label="Previous">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        </button>
+        <button id="openLevels" type="button" class="level-pill" aria-haspopup="dialog">
+          <span id="levelNum">01 / 14</span>
+          <span id="levelStage" class="level-stage"></span>
+        </button>
+        <button id="nextLevel" type="button" class="nav-arrow" aria-label="Next">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </button>
+      </div>
+
+      <div id="sandboxMeta" class="sandbox-meta" hidden>
+        <label class="x-stepper" dir="ltr">
+          <span class="x-label">x =</span>
+          <button id="xDec" type="button" class="mini-step" aria-label="Decrease x">−</button>
+          <span id="xValueDisplay" class="x-val">4</span>
+          <button id="xInc" type="button" class="mini-step" aria-label="Increase x">+</button>
+        </label>
+        <button id="toggleXVis" type="button" class="toggle-chip" aria-pressed="false" data-text="hideX">Hide x</button>
+      </div>
+    </section>
+
+    <section class="stage-card" aria-live="off">
+      <div class="equation-row">
+        <div id="equation" class="equation" dir="ltr">
+          <span id="eqLeft" class="eq-side">2x + 3</span>
+          <span id="eqOp" class="eq-op is-balanced">=</span>
+          <span id="eqRight" class="eq-side">11</span>
+        </div>
+        <div id="balanceBadge" class="balance-badge is-balanced" role="status">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span id="balanceText">Balanced</span>
+        </div>
+      </div>
+
+      <div class="scale-wrap">
+        <svg id="scaleSvg" class="scale-svg" viewBox="0 0 760 326" role="img" aria-label="Brass balance scale" dir="ltr">
+          <defs>
+            <radialGradient id="studioGlow" cx="50%" cy="44%" r="48%">
+              <stop offset="0%" stop-color="#fffdf8" stop-opacity="0.9"></stop>
+              <stop offset="100%" stop-color="#f4f1ea" stop-opacity="0"></stop>
+            </radialGradient>
+            <linearGradient id="brassBar" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e5c57f"></stop>
+              <stop offset="48%" stop-color="#b88b3a"></stop>
+              <stop offset="100%" stop-color="#7c5a21"></stop>
+            </linearGradient>
+            <linearGradient id="brassColumn" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b6626"></stop>
+              <stop offset="32%" stop-color="#e4c278"></stop>
+              <stop offset="68%" stop-color="#b58735"></stop>
+              <stop offset="100%" stop-color="#6e4f1c"></stop>
+            </linearGradient>
+            <linearGradient id="brassPan" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e8ca86"></stop>
+              <stop offset="55%" stop-color="#b58837"></stop>
+              <stop offset="100%" stop-color="#72521d"></stop>
+            </linearGradient>
+            <linearGradient id="brassWeight" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9c752f"></stop>
+              <stop offset="28%" stop-color="#edd18e"></stop>
+              <stop offset="72%" stop-color="#bf913d"></stop>
+              <stop offset="100%" stop-color="#7c5b22"></stop>
+            </linearGradient>
+            <linearGradient id="walnutBase" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#99734f"></stop>
+              <stop offset="50%" stop-color="#7b5a3b"></stop>
+              <stop offset="100%" stop-color="#583f28"></stop>
+            </linearGradient>
+            <linearGradient id="woodBlock" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f0dcc0"></stop>
+              <stop offset="100%" stop-color="#d5b68b"></stop>
+            </linearGradient>
+          </defs>
+
+          <rect x="0" y="0" width="760" height="326" fill="url(#studioGlow)"></rect>
+
+          <!-- Soft grounded shadow -->
+          <ellipse cx="380" cy="302" rx="188" ry="12" fill="#2a2620" opacity="0.10"></ellipse>
+
+          <!-- Walnut pedestal base -->
+          <rect x="228" y="274" width="304" height="24" rx="5" fill="url(#walnutBase)" stroke="#4c3622" stroke-width="1"></rect>
+          <rect x="238" y="277" width="284" height="2" rx="1" fill="#c7a077" opacity="0.38"></rect>
+          <rect x="268" y="264" width="224" height="11" rx="3" fill="url(#brassBar)" stroke="#6e4f1c" stroke-width="0.9"></rect>
+
+          <!-- Engraved zero-gauge dial plate mounted behind fulcrum -->
+          <g id="dialGroup">
+            <path d="M 326 116 A 58 58 0 0 1 434 116 L 424 126 A 45 45 0 0 0 336 126 Z" fill="#fbf9f4" stroke="#b58d46" stroke-width="1.3"></path>
+            <g id="dialTicks" stroke="#7d6e58" stroke-width="1.2" stroke-linecap="round"></g>
+            <circle id="zeroHalo" cx="380" cy="70" r="10" fill="#2f5e48" opacity="0"></circle>
+            <circle id="zeroDot" cx="380" cy="70" r="3.4" fill="#8b6626"></circle>
+            <text x="380" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#635b4f" style="font-variant-numeric:tabular-nums">0</text>
+          </g>
+
+          <!-- Equilibrium pointer needle (rotates with beam) -->
+          <g id="needleGroup" transform="rotate(0 380 128)">
+            <path d="M 380 65 L 383.5 128 L 376.5 128 Z" fill="url(#brassColumn)" stroke="#6b4e1c" stroke-width="0.6"></path>
+            <circle cx="380" cy="128" r="3.5" fill="#2a2620"></circle>
+          </g>
+
+          <!-- Central turned brass pillar -->
+          <path d="M 372 130 L 388 130 L 392 246 L 406 264 L 354 264 L 368 246 Z" fill="url(#brassColumn)" stroke="#6b4e1c" stroke-width="0.9"></path>
+          <rect x="364" y="232" width="32" height="6" rx="3" fill="url(#brassBar)" stroke="#6e4f1c" stroke-width="0.7"></rect>
+          <rect x="367" y="156" width="26" height="5" rx="2.5" fill="url(#brassBar)" stroke="#6e4f1c" stroke-width="0.7"></rect>
+
+          <!-- Rotating brass crossbeam -->
+          <g id="beamGroup" transform="rotate(0 380 128)">
+            <path d="M 134 128 L 148 122 L 380 119 L 612 122 L 626 128 L 612 134 L 380 137 L 148 134 Z" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="1"></path>
+            <g stroke="#6b4e1c" stroke-opacity="0.35" stroke-width="1">
+              <line x1="210" y1="124" x2="210" y2="132"></line>
+              <line x1="265" y1="123" x2="265" y2="133"></line>
+              <line x1="320" y1="122" x2="320" y2="134"></line>
+              <line x1="440" y1="122" x2="440" y2="134"></line>
+              <line x1="495" y1="123" x2="495" y2="133"></line>
+              <line x1="550" y1="124" x2="550" y2="132"></line>
+            </g>
+            <!-- Hanging rings -->
+            <circle cx="148" cy="128" r="5" fill="#fbf9f4" stroke="#6b4e1c" stroke-width="2"></circle>
+            <circle cx="612" cy="128" r="5" fill="#fbf9f4" stroke="#6b4e1c" stroke-width="2"></circle>
+            <circle cx="128" cy="128" r="6" fill="url(#brassWeight)" stroke="#6b4e1c" stroke-width="0.8"></circle>
+            <circle cx="632" cy="128" r="6" fill="url(#brassWeight)" stroke="#6b4e1c" stroke-width="0.8"></circle>
+          </g>
+
+          <!-- Fulcrum pivot jewel -->
+          <circle cx="380" cy="128" r="11" fill="url(#brassBar)" stroke="#5c4217" stroke-width="1.2"></circle>
+          <circle cx="380" cy="128" r="4.5" fill="#fbf9f4" stroke="#5c4217" stroke-width="1"></circle>
+
+          <!-- Left parallel-linkage hanging pan -->
+          <g id="leftPanGroup" transform="translate(148 128)" role="button" tabindex="0" aria-label="Left weighing pan">
+            <line x1="0" y1="4" x2="-82" y2="108" stroke="#997331" stroke-width="1.9"></line>
+            <line x1="0" y1="4" x2="82" y2="108" stroke="#997331" stroke-width="1.9"></line>
+            <line x1="0" y1="4" x2="0" y2="108" stroke="#c39a4b" stroke-width="1" stroke-opacity="0.45"></line>
+            <g id="leftItems"></g>
+            <path d="M -92 108 Q 0 132 92 108 L 84 114 Q 0 138 -84 114 Z" fill="url(#brassPan)" stroke="#6b4e1c" stroke-width="0.9"></path>
+            <rect x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
+            <text id="leftPanTotal" x="0" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#635b4f" style="font-variant-numeric:tabular-nums"></text>
+            <rect x="-96" y="16" width="192" height="114" fill="transparent" class="pan-hit"></rect>
+          </g>
+
+          <!-- Right parallel-linkage hanging pan -->
+          <g id="rightPanGroup" transform="translate(612 128)" role="button" tabindex="0" aria-label="Right weighing pan">
+            <line x1="0" y1="4" x2="-82" y2="108" stroke="#997331" stroke-width="1.9"></line>
+            <line x1="0" y1="4" x2="82" y2="108" stroke="#997331" stroke-width="1.9"></line>
+            <line x1="0" y1="4" x2="0" y2="108" stroke="#c39a4b" stroke-width="1" stroke-opacity="0.45"></line>
+            <g id="rightItems"></g>
+            <path d="M -92 108 Q 0 132 92 108 L 84 114 Q 0 138 -84 114 Z" fill="url(#brassPan)" stroke="#6b4e1c" stroke-width="0.9"></path>
+            <rect x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
+            <text id="rightPanTotal" x="0" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#635b4f" style="font-variant-numeric:tabular-nums"></text>
+            <rect x="-96" y="16" width="192" height="114" fill="transparent" class="pan-hit"></rect>
+          </g>
+
+          <!-- Subtle celebration pulse ring at zero -->
+          <circle id="pulseRing" cx="380" cy="70" r="10" fill="none" stroke="#2f5e48" stroke-width="2" opacity="0"></circle>
+        </svg>
+      </div>
+
+      <p id="statusLine" class="status-line" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="dock" aria-label="Scale controls">
+      <!-- Balance Intro / Sandbox Pan Target + Weights -->
+      <div id="placeControls" class="control-block" hidden>
+        <div class="dock-row">
+          <span class="dock-label" data-text="placeLabel">Place on</span>
+          <div class="target-group" role="group">
+            <button id="targetLeft" type="button" class="chip-btn" aria-pressed="true" data-text="leftPan">Left</button>
+            <button id="targetRight" type="button" class="chip-btn" aria-pressed="false" data-text="rightPan">Right</button>
+            <button id="targetBoth" type="button" class="chip-btn" aria-pressed="false" data-text="bothPans">Both</button>
+          </div>
+        </div>
+        <div class="dock-row weights-row" dir="ltr">
+          <button id="addX" type="button" class="weight-btn is-wood" aria-label="x block">x</button>
+          <button id="add1" type="button" class="weight-btn" data-val="1">+1</button>
+          <button id="add2" type="button" class="weight-btn" data-val="2">+2</button>
+          <button id="add5" type="button" class="weight-btn" data-val="5">+5</button>
+          <button id="add10" type="button" class="weight-btn" data-val="10">+10</button>
+        </div>
+      </div>
+
+      <!-- Both-Sides Axiom Controls -->
+      <div id="axiomControls" class="control-block">
+        <div class="dock-row">
+          <span class="dock-label" data-text="bothSidesLabel">Both sides</span>
+          <div class="axiom-groups" dir="ltr">
+            <div class="axiom-grid">
+              <button id="sub1" type="button" class="op-btn" data-op="sub" data-val="1">−1</button>
+              <button id="sub2" type="button" class="op-btn" data-op="sub" data-val="2">−2</button>
+              <button id="sub5" type="button" class="op-btn" data-op="sub" data-val="5">−5</button>
+              <button id="subX" type="button" class="op-btn is-wood-op" data-op="subX" data-val="1">−x</button>
+            </div>
+            <div class="axiom-grid">
+              <button id="div2" type="button" class="op-btn is-div-op" data-op="div" data-val="2">÷2</button>
+              <button id="div3" type="button" class="op-btn is-div-op" data-op="div" data-val="3">÷3</button>
+              <button id="div4" type="button" class="op-btn is-div-op" data-op="div" data-val="4">÷4</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Utility Row -->
+      <div class="util-row">
+        <button id="undoBtn" type="button" class="util-btn" disabled data-text="undo">Undo</button>
+        <button id="hintBtn" type="button" class="util-btn" data-text="hint">Hint</button>
+        <button id="resetBtn" type="button" class="util-btn" data-text="reset">Reset</button>
+        <button id="nextCta" type="button" class="cta-btn" hidden data-text="nextLevel">Next</button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="errorBar" class="error-bar" role="alert" hidden>
+      <span data-text="errorFallback">Something went wrong. Reload to restore.</span>
+      <button id="reloadBtn" type="button" class="util-btn" data-text="reload">Reload</button>
+    </div>
+  </main>
+
+  <dialog id="levelsDialog" aria-labelledby="levelsTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="levelsTitle" data-text="allLevels">Levels</h2>
+      <button id="closeLevels" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <div id="levelsGrid" class="levels-grid"></div>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-body">
+      <p id="helpIntro"></p>
+      <p id="helpPlay"></p>
+      <p id="helpSandbox"></p>
+      <div class="pref-row">
+        <label for="soundToggle" data-text="sound">Sound</label>
+        <input id="soundToggle" type="checkbox" checked>
+      </div>
+      <p id="helpSound"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="balance-beam.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=balance-beam&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
