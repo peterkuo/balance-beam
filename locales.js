@@ -90,7 +90,14 @@ const messages = {
     "panAriaLeft": "Left weighing pan",
     "panAriaRight": "Right weighing pan",
     "removePiece": "Tap to remove",
-    "scaleAria": "Brass balance scale showing {eq}"
+    "scaleAria": "Brass balance scale showing {eq}",
+    "startSolve": "Start solving",
+    "editPuzzle": "Edit puzzle",
+    "trySandbox": "Try Sandbox",
+    "allSolved": "All 14 challenges complete!",
+    "shareInvalid": "Build a balanced equation with x before sharing.",
+    "needBalanceToSolve": "Balance both sides with at least one x before solving.",
+    "solveHintSandbox": "Apply the same operation to both sides to find x."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -181,7 +188,14 @@ const messages = {
     "panAriaLeft": "左側秤盤",
     "panAriaRight": "右側秤盤",
     "removePiece": "點擊移除",
-    "scaleAria": "黃銅天平，目前算式 {eq}"
+    "scaleAria": "黃銅天平，目前算式 {eq}",
+    "startSolve": "開始解題",
+    "editPuzzle": "修改題目",
+    "trySandbox": "進入自由出題",
+    "allSolved": "全部 14 關挑戰完成！",
+    "shareInvalid": "請先擺出平衡且含未知數 x 的方程式再分享。",
+    "needBalanceToSolve": "請先讓兩側平衡並放入 x 再開始解題。",
+    "solveHintSandbox": "兩側同步加減或平分，算出 x 是多少。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -272,7 +286,14 @@ const messages = {
     "panAriaLeft": "左侧秤盘",
     "panAriaRight": "右侧秤盘",
     "removePiece": "点击移除",
-    "scaleAria": "黄铜天平，当前算式 {eq}"
+    "scaleAria": "黄铜天平，当前算式 {eq}",
+    "startSolve": "开始解题",
+    "editPuzzle": "修改题目",
+    "trySandbox": "进入自由出题",
+    "allSolved": "全部 14 关挑战完成！",
+    "shareInvalid": "请先摆出平衡且含未知数 x 的方程再分享。",
+    "needBalanceToSolve": "请先让两侧平衡并放入 x 再开始解题。",
+    "solveHintSandbox": "两侧同步加减或平分，算出 x 是多少。"
   },
   "ja": {
     "name": "日本語",
@@ -363,7 +384,14 @@ const messages = {
     "panAriaLeft": "左の皿",
     "panAriaRight": "右の皿",
     "removePiece": "押して外す",
-    "scaleAria": "真鍮てんびん：{eq}"
+    "scaleAria": "真鍮てんびん：{eq}",
+    "startSolve": "解き始める",
+    "editPuzzle": "問題を編集",
+    "trySandbox": "自由モードへ",
+    "allSolved": "全14ステージ達成！",
+    "shareInvalid": "共有する前に、x を含めて左右をつり合わせてください。",
+    "needBalanceToSolve": "解く前に x を置き、左右をつり合わせてください。",
+    "solveHintSandbox": "両辺に同じ操作をして x の値を求めましょう。"
   },
   "ko": {
     "name": "한국어",
@@ -454,7 +482,14 @@ const messages = {
     "panAriaLeft": "왼쪽 접시",
     "panAriaRight": "오른쪽 접시",
     "removePiece": "눌러서 제거",
-    "scaleAria": "황동 저울: {eq}"
+    "scaleAria": "황동 저울: {eq}",
+    "startSolve": "풀이 시작",
+    "editPuzzle": "문제 수정",
+    "trySandbox": "자유 출제 해보기",
+    "allSolved": "14개 단계를 모두 완료했습니다!",
+    "shareInvalid": "공유하기 전에 x가 포함된 균형 방정식을 만드세요.",
+    "needBalanceToSolve": "풀기 전에 x를 놓고 양쪽 무게를 맞추세요.",
+    "solveHintSandbox": "양쪽에 같은 연산을 적용해 x를 구해 보세요."
   },
   "es": {
     "name": "Español",
@@ -545,7 +580,14 @@ const messages = {
     "panAriaLeft": "Plato izquierdo",
     "panAriaRight": "Plato derecho",
     "removePiece": "Tocar para quitar",
-    "scaleAria": "Balanza algebraica: {eq}"
+    "scaleAria": "Balanza algebraica: {eq}",
+    "startSolve": "Empezar a resolver",
+    "editPuzzle": "Editar problema",
+    "trySandbox": "Ir al modo libre",
+    "allSolved": "¡Los 14 retos completados!",
+    "shareInvalid": "Crea una ecuación equilibrada con x antes de compartir.",
+    "needBalanceToSolve": "Equilibra ambos lados con al menos una x antes de resolver.",
+    "solveHintSandbox": "Aplica la misma operación en ambos lados para hallar x."
   },
   "pt": {
     "name": "Português",
@@ -636,7 +678,14 @@ const messages = {
     "panAriaLeft": "Prato esquerdo",
     "panAriaRight": "Prato direito",
     "removePiece": "Toque para remover",
-    "scaleAria": "Balança algébrica: {eq}"
+    "scaleAria": "Balança algébrica: {eq}",
+    "startSolve": "Começar a resolver",
+    "editPuzzle": "Editar problema",
+    "trySandbox": "Ir ao modo livre",
+    "allSolved": "Todos os 14 desafios concluídos!",
+    "shareInvalid": "Monte uma equação equilibrada com x antes de compartilhar.",
+    "needBalanceToSolve": "Equilibre os dois lados com pelo menos um x antes de resolver.",
+    "solveHintSandbox": "Aplique a mesma operação nos dois lados para descobrir x."
   },
   "fr": {
     "name": "Français",
@@ -727,7 +776,14 @@ const messages = {
     "panAriaLeft": "Plateau gauche",
     "panAriaRight": "Plateau droit",
     "removePiece": "Toucher pour retirer",
-    "scaleAria": "Balance algébrique : {eq}"
+    "scaleAria": "Balance algébrique : {eq}",
+    "startSolve": "Résoudre",
+    "editPuzzle": "Modifier",
+    "trySandbox": "Essayer le mode libre",
+    "allSolved": "Les 14 défis sont terminés !",
+    "shareInvalid": "Créez une équation équilibrée avec x avant de partager.",
+    "needBalanceToSolve": "Équilibrez les deux plateaux avec au moins un x avant de résoudre.",
+    "solveHintSandbox": "Appliquez la même opération des deux côtés pour trouver x."
   },
   "de": {
     "name": "Deutsch",
@@ -818,7 +874,14 @@ const messages = {
     "panAriaLeft": "Linke Waagschale",
     "panAriaRight": "Rechte Waagschale",
     "removePiece": "Zum Entfernen tippen",
-    "scaleAria": "Messingwaage: {eq}"
+    "scaleAria": "Messingwaage: {eq}",
+    "startSolve": "Jetzt lösen",
+    "editPuzzle": "Aufgabe ändern",
+    "trySandbox": "Freier Modus",
+    "allSolved": "Alle 14 Aufgaben gelöst!",
+    "shareInvalid": "Stelle vor dem Teilen eine ausgeglichene Gleichung mit x auf.",
+    "needBalanceToSolve": "Bringe beide Seiten mit mindestens einem x ins Gleichgewicht.",
+    "solveHintSandbox": "Wende auf beiden Seiten dieselbe Rechenart an, um x zu finden."
   },
   "it": {
     "name": "Italiano",
@@ -909,7 +972,14 @@ const messages = {
     "panAriaLeft": "Piatto sinistro",
     "panAriaRight": "Piatto destro",
     "removePiece": "Tocca per rimuovere",
-    "scaleAria": "Bilancia algebrica: {eq}"
+    "scaleAria": "Bilancia algebrica: {eq}",
+    "startSolve": "Inizia a risolvere",
+    "editPuzzle": "Modifica esercizio",
+    "trySandbox": "Prova la modalità libera",
+    "allSolved": "Tutte le 14 sfide completate!",
+    "shareInvalid": "Crea un’equazione in equilibrio con x prima di condividere.",
+    "needBalanceToSolve": "Equilibra entrambi i piatti con almeno una x prima di risolvere.",
+    "solveHintSandbox": "Applica la stessa operazione su entrambi i lati per trovare x."
   },
   "ru": {
     "name": "Русский",
@@ -1000,7 +1070,14 @@ const messages = {
     "panAriaLeft": "Левая чаша",
     "panAriaRight": "Правая чаша",
     "removePiece": "Нажмите, чтобы убрать",
-    "scaleAria": "Латунные весы: {eq}"
+    "scaleAria": "Латунные весы: {eq}",
+    "startSolve": "Начать решение",
+    "editPuzzle": "Изменить задачу",
+    "trySandbox": "Свободный режим",
+    "allSolved": "Все 14 уровней пройдены!",
+    "shareInvalid": "Перед отправкой составьте уравновешенное уравнение с x.",
+    "needBalanceToSolve": "Уравновесьте обе чаши хотя бы с одним x перед решением.",
+    "solveHintSandbox": "Выполняйте одинаковые действия с обеими чашами, чтобы найти x."
   },
   "tr": {
     "name": "Türkçe",
@@ -1091,7 +1168,14 @@ const messages = {
     "panAriaLeft": "Sol kefe",
     "panAriaRight": "Sağ kefe",
     "removePiece": "Kaldırmak için dokun",
-    "scaleAria": "Pirinç terazi: {eq}"
+    "scaleAria": "Pirinç terazi: {eq}",
+    "startSolve": "Çözmeye başla",
+    "editPuzzle": "Soruyu düzenle",
+    "trySandbox": "Serbest moda geç",
+    "allSolved": "14 seviyenin tamamı bitti!",
+    "shareInvalid": "Paylaşmadan önce x içeren dengeli bir denklem kurun.",
+    "needBalanceToSolve": "Çözmeden önce en az bir x koyup iki kefeyi dengeleyin.",
+    "solveHintSandbox": "x değerini bulmak için iki tarafa da aynı işlemi uygulayın."
   },
   "ar": {
     "name": "العربية",
@@ -1182,7 +1266,14 @@ const messages = {
     "panAriaLeft": "الكفة اليسرى",
     "panAriaRight": "الكفة اليمنى",
     "removePiece": "اضغط للإزالة",
-    "scaleAria": "ميزان الجبر: {eq}"
+    "scaleAria": "ميزان الجبر: {eq}",
+    "startSolve": "ابدأ الحل",
+    "editPuzzle": "تعديل المسألة",
+    "trySandbox": "جرّب الوضع الحر",
+    "allSolved": "اكتملت جميع التحديات الأربعة عشر!",
+    "shareInvalid": "كوّن معادلة متوازنة تحتوي على x قبل المشاركة.",
+    "needBalanceToSolve": "وازن الكفتين بوجود x واحدة على الأقل قبل بدء الحل.",
+    "solveHintSandbox": "طبّق العملية نفسها على الطرفين لإيجاد قيمة x."
   },
   "hi": {
     "name": "हिन्दी",
@@ -1273,7 +1364,14 @@ const messages = {
     "panAriaLeft": "बायाँ पलड़ा",
     "panAriaRight": "दायाँ पलड़ा",
     "removePiece": "हटाने के लिए दबाएँ",
-    "scaleAria": "पीतल तराज़ू: {eq}"
+    "scaleAria": "पीतल तराज़ू: {eq}",
+    "startSolve": "हल शुरू करें",
+    "editPuzzle": "प्रश्न बदलें",
+    "trySandbox": "फ्री मोड आज़माएँ",
+    "allSolved": "सभी 14 स्तर पूरे हुए!",
+    "shareInvalid": "साझा करने से पहले x के साथ संतुलित समीकरण बनाएँ।",
+    "needBalanceToSolve": "हल शुरू करने से पहले कम से कम एक x रखकर दोनों पलड़े संतुलित करें।",
+    "solveHintSandbox": "x का मान निकालने के लिए दोनों तरफ़ एक ही क्रिया करें।"
   },
   "bn": {
     "name": "বাংলা",
@@ -1364,7 +1462,14 @@ const messages = {
     "panAriaLeft": "বাম পাল্লা",
     "panAriaRight": "ডান পাল্লা",
     "removePiece": "সরাতে চাপুন",
-    "scaleAria": "পিতলের দাঁড়িপাল্লা: {eq}"
+    "scaleAria": "পিতলের দাঁড়িপাল্লা: {eq}",
+    "startSolve": "সমাধান শুরু করুন",
+    "editPuzzle": "সমস্যা বদলান",
+    "trySandbox": "মুক্ত মোড দেখুন",
+    "allSolved": "সব ১৪টি ধাপ সম্পন্ন হয়েছে!",
+    "shareInvalid": "শেয়ার করার আগে x-সহ একটি ভারসাম্যপূর্ণ সমীকরণ তৈরি করুন।",
+    "needBalanceToSolve": "সমাধান শুরুর আগে অন্তত একটি x রেখে দুই পাশ সমান করুন।",
+    "solveHintSandbox": "x বের করতে দুই পাশে একই কাজ করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1455,7 +1560,14 @@ const messages = {
     "panAriaLeft": "Piring kiri",
     "panAriaRight": "Piring kanan",
     "removePiece": "Ketuk untuk hapus",
-    "scaleAria": "Neraca aljabar: {eq}"
+    "scaleAria": "Neraca aljabar: {eq}",
+    "startSolve": "Mulai pecahkan",
+    "editPuzzle": "Ubah soal",
+    "trySandbox": "Coba Mode Bebas",
+    "allSolved": "Semua 14 tantangan selesai!",
+    "shareInvalid": "Susun persamaan seimbang dengan x sebelum membagikan.",
+    "needBalanceToSolve": "Seimbangkan kedua sisi dengan minimal satu x sebelum memecahkan.",
+    "solveHintSandbox": "Lakukan operasi yang sama di kedua sisi untuk menemukan x."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1546,7 +1658,14 @@ const messages = {
     "panAriaLeft": "Đĩa trái",
     "panAriaRight": "Đĩa phải",
     "removePiece": "Chạm để bỏ",
-    "scaleAria": "Cân đại số: {eq}"
+    "scaleAria": "Cân đại số: {eq}",
+    "startSolve": "Bắt đầu giải",
+    "editPuzzle": "Sửa đề bài",
+    "trySandbox": "Thử chế độ tự do",
+    "allSolved": "Đã hoàn thành cả 14 thử thách!",
+    "shareInvalid": "Hãy xếp phương trình cân bằng có x trước khi chia sẻ.",
+    "needBalanceToSolve": "Hãy làm cân bằng hai đĩa cân và có ít nhất một x trước khi giải.",
+    "solveHintSandbox": "Thực hiện cùng một phép tính ở cả hai bên để tìm x."
   },
   "th": {
     "name": "ไทย",
@@ -1637,9 +1756,17 @@ const messages = {
     "panAriaLeft": "จานซ้าย",
     "panAriaRight": "จานขวา",
     "removePiece": "แตะเพื่อเอาออก",
-    "scaleAria": "ตาชั่งพีชคณิต: {eq}"
+    "scaleAria": "ตาชั่งพีชคณิต: {eq}",
+    "startSolve": "เริ่มแก้โจทย์",
+    "editPuzzle": "แก้ไขโจทย์",
+    "trySandbox": "ลองโหมดอิสระ",
+    "allSolved": "ผ่านครบทั้ง 14 ด่านแล้ว!",
+    "shareInvalid": "กรุณาจัดสมการให้สมดุลและมี x ก่อนแชร์",
+    "needBalanceToSolve": "กรุณาวาง x และทำให้ทั้งสองข้างสมดุลก่อนเริ่มแก้โจทย์",
+    "solveHintSandbox": "ทำวิธีเดียวกันทั้งสองข้างเพื่อหาค่า x"
   }
 };
+
 
 function matchLanguage(tag) {
   if (!tag) return;

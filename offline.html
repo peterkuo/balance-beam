@@ -273,8 +273,8 @@ button:disabled {
 }
 
 .mini-step {
-  min-width: 38px;
-  min-height: 38px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   font-size: 1.15rem;
   background: var(--chip-bg);
@@ -294,6 +294,13 @@ button:disabled {
   border-color: var(--accent);
   color: var(--accent-deep);
   font-weight: 600;
+}
+
+.toggle-chip.is-primary-chip {
+  background: var(--balanced);
+  border-color: #214635;
+  color: #fbf9f4;
+  font-weight: 650;
 }
 
 /* Main Stage Card */
@@ -389,6 +396,11 @@ button:disabled {
 .pan-hit { cursor: pointer; }
 .piece-node { cursor: pointer; }
 .piece-node:hover { filter: brightness(1.06); }
+.is-active-pan .pan-rim {
+  stroke: #2f5e48;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 5px rgba(47, 94, 72, 0.42));
+}
 
 .piece-ghost {
   pointer-events: none;
@@ -508,6 +520,7 @@ button:disabled {
   border-color: #b4cbbe;
   color: #214635;
 }
+.op-btn[hidden] { display: none; }
 
 .op-btn.is-muted {
   opacity: 0.52;
@@ -522,14 +535,14 @@ button:disabled {
 }
 
 .util-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
   gap: 8px;
 }
 
 .util-btn {
-  flex: 1 1 82px;
+  width: 100%;
   min-height: 44px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -537,8 +550,13 @@ button:disabled {
   font-weight: 550;
 }
 
+.cta-row {
+  display: flex;
+}
+.cta-row[hidden] { display: none; }
+
 .cta-btn {
-  flex: 2 1 120px;
+  width: 100%;
   min-height: 46px;
   background: var(--balanced);
   border: 1px solid #214635;
@@ -547,11 +565,12 @@ button:disabled {
   font-weight: 650;
 }
 
-.cta-btn[hidden] { display: none; }
-
-/* Subtle Toast & Error Bar */
+/* Subtle Toast & Error Bar (Top Layer compatible) */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   inset-block-end: max(20px, env(safe-area-inset-bottom));
   inset-inline-start: 50%;
   transform: translateX(-50%);
@@ -564,6 +583,8 @@ button:disabled {
   box-shadow: 0 4px 18px rgba(42, 38, 32, 0.24);
   z-index: 40;
   pointer-events: none;
+  max-width: min(92vw, 28rem);
+  text-align: center;
 }
 html[dir="rtl"] .toast { transform: translateX(50%); }
 .toast[hidden] { display: none; }
@@ -855,6 +876,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
           <button id="xInc" type="button" class="mini-step" aria-label="Increase x">+</button>
         </label>
         <button id="toggleXVis" type="button" class="toggle-chip" aria-pressed="false" data-text="hideX">Hide x</button>
+        <button id="sandboxPhaseBtn" type="button" class="toggle-chip is-primary-chip" data-text="startSolve">Start solving</button>
       </div>
     </section>
 
@@ -970,7 +992,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
             <line x1="0" y1="4" x2="0" y2="108" stroke="#c39a4b" stroke-width="1" stroke-opacity="0.45"></line>
             <g id="leftItems"></g>
             <path d="M -92 108 Q 0 132 92 108 L 84 114 Q 0 138 -84 114 Z" fill="url(#brassPan)" stroke="#6b4e1c" stroke-width="0.9"></path>
-            <rect x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
+            <rect class="pan-rim" x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
             <text id="leftPanTotal" x="0" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#635b4f" style="font-variant-numeric:tabular-nums"></text>
             <rect x="-96" y="16" width="192" height="114" fill="transparent" class="pan-hit"></rect>
           </g>
@@ -982,7 +1004,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
             <line x1="0" y1="4" x2="0" y2="108" stroke="#c39a4b" stroke-width="1" stroke-opacity="0.45"></line>
             <g id="rightItems"></g>
             <path d="M -92 108 Q 0 132 92 108 L 84 114 Q 0 138 -84 114 Z" fill="url(#brassPan)" stroke="#6b4e1c" stroke-width="0.9"></path>
-            <rect x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
+            <rect class="pan-rim" x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
             <text id="rightPanTotal" x="0" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#635b4f" style="font-variant-numeric:tabular-nums"></text>
             <rect x="-96" y="16" width="192" height="114" fill="transparent" class="pan-hit"></rect>
           </g>
@@ -1030,6 +1052,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
               <button id="div2" type="button" class="op-btn is-div-op" data-op="div" data-val="2">÷2</button>
               <button id="div3" type="button" class="op-btn is-div-op" data-op="div" data-val="3">÷3</button>
               <button id="div4" type="button" class="op-btn is-div-op" data-op="div" data-val="4">÷4</button>
+              <button id="divDynamic" type="button" class="op-btn is-div-op" data-op="div" data-val="5" hidden>÷5</button>
             </div>
           </div>
         </div>
@@ -1040,11 +1063,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
         <button id="undoBtn" type="button" class="util-btn" disabled data-text="undo">Undo</button>
         <button id="hintBtn" type="button" class="util-btn" data-text="hint">Hint</button>
         <button id="resetBtn" type="button" class="util-btn" data-text="reset">Reset</button>
-        <button id="nextCta" type="button" class="cta-btn" hidden data-text="nextLevel">Next</button>
+      </div>
+
+      <div id="ctaRow" class="cta-row" hidden>
+        <button id="nextCta" type="button" class="cta-btn" data-text="nextLevel">Next</button>
       </div>
     </section>
 
-    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
     <div id="errorBar" class="error-bar" role="alert" hidden>
       <span data-text="errorFallback">Something went wrong. Reload to restore.</span>
       <button id="reloadBtn" type="button" class="util-btn" data-text="reload">Reload</button>
@@ -1108,7 +1134,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1203,7 +1229,14 @@ const messages = {
     "panAriaLeft": "Left weighing pan",
     "panAriaRight": "Right weighing pan",
     "removePiece": "Tap to remove",
-    "scaleAria": "Brass balance scale showing {eq}"
+    "scaleAria": "Brass balance scale showing {eq}",
+    "startSolve": "Start solving",
+    "editPuzzle": "Edit puzzle",
+    "trySandbox": "Try Sandbox",
+    "allSolved": "All 14 challenges complete!",
+    "shareInvalid": "Build a balanced equation with x before sharing.",
+    "needBalanceToSolve": "Balance both sides with at least one x before solving.",
+    "solveHintSandbox": "Apply the same operation to both sides to find x."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1294,7 +1327,14 @@ const messages = {
     "panAriaLeft": "左側秤盤",
     "panAriaRight": "右側秤盤",
     "removePiece": "點擊移除",
-    "scaleAria": "黃銅天平，目前算式 {eq}"
+    "scaleAria": "黃銅天平，目前算式 {eq}",
+    "startSolve": "開始解題",
+    "editPuzzle": "修改題目",
+    "trySandbox": "進入自由出題",
+    "allSolved": "全部 14 關挑戰完成！",
+    "shareInvalid": "請先擺出平衡且含未知數 x 的方程式再分享。",
+    "needBalanceToSolve": "請先讓兩側平衡並放入 x 再開始解題。",
+    "solveHintSandbox": "兩側同步加減或平分，算出 x 是多少。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1385,7 +1425,14 @@ const messages = {
     "panAriaLeft": "左侧秤盘",
     "panAriaRight": "右侧秤盘",
     "removePiece": "点击移除",
-    "scaleAria": "黄铜天平，当前算式 {eq}"
+    "scaleAria": "黄铜天平，当前算式 {eq}",
+    "startSolve": "开始解题",
+    "editPuzzle": "修改题目",
+    "trySandbox": "进入自由出题",
+    "allSolved": "全部 14 关挑战完成！",
+    "shareInvalid": "请先摆出平衡且含未知数 x 的方程再分享。",
+    "needBalanceToSolve": "请先让两侧平衡并放入 x 再开始解题。",
+    "solveHintSandbox": "两侧同步加减或平分，算出 x 是多少。"
   },
   "ja": {
     "name": "日本語",
@@ -1476,7 +1523,14 @@ const messages = {
     "panAriaLeft": "左の皿",
     "panAriaRight": "右の皿",
     "removePiece": "押して外す",
-    "scaleAria": "真鍮てんびん：{eq}"
+    "scaleAria": "真鍮てんびん：{eq}",
+    "startSolve": "解き始める",
+    "editPuzzle": "問題を編集",
+    "trySandbox": "自由モードへ",
+    "allSolved": "全14ステージ達成！",
+    "shareInvalid": "共有する前に、x を含めて左右をつり合わせてください。",
+    "needBalanceToSolve": "解く前に x を置き、左右をつり合わせてください。",
+    "solveHintSandbox": "両辺に同じ操作をして x の値を求めましょう。"
   },
   "ko": {
     "name": "한국어",
@@ -1567,7 +1621,14 @@ const messages = {
     "panAriaLeft": "왼쪽 접시",
     "panAriaRight": "오른쪽 접시",
     "removePiece": "눌러서 제거",
-    "scaleAria": "황동 저울: {eq}"
+    "scaleAria": "황동 저울: {eq}",
+    "startSolve": "풀이 시작",
+    "editPuzzle": "문제 수정",
+    "trySandbox": "자유 출제 해보기",
+    "allSolved": "14개 단계를 모두 완료했습니다!",
+    "shareInvalid": "공유하기 전에 x가 포함된 균형 방정식을 만드세요.",
+    "needBalanceToSolve": "풀기 전에 x를 놓고 양쪽 무게를 맞추세요.",
+    "solveHintSandbox": "양쪽에 같은 연산을 적용해 x를 구해 보세요."
   },
   "es": {
     "name": "Español",
@@ -1658,7 +1719,14 @@ const messages = {
     "panAriaLeft": "Plato izquierdo",
     "panAriaRight": "Plato derecho",
     "removePiece": "Tocar para quitar",
-    "scaleAria": "Balanza algebraica: {eq}"
+    "scaleAria": "Balanza algebraica: {eq}",
+    "startSolve": "Empezar a resolver",
+    "editPuzzle": "Editar problema",
+    "trySandbox": "Ir al modo libre",
+    "allSolved": "¡Los 14 retos completados!",
+    "shareInvalid": "Crea una ecuación equilibrada con x antes de compartir.",
+    "needBalanceToSolve": "Equilibra ambos lados con al menos una x antes de resolver.",
+    "solveHintSandbox": "Aplica la misma operación en ambos lados para hallar x."
   },
   "pt": {
     "name": "Português",
@@ -1749,7 +1817,14 @@ const messages = {
     "panAriaLeft": "Prato esquerdo",
     "panAriaRight": "Prato direito",
     "removePiece": "Toque para remover",
-    "scaleAria": "Balança algébrica: {eq}"
+    "scaleAria": "Balança algébrica: {eq}",
+    "startSolve": "Começar a resolver",
+    "editPuzzle": "Editar problema",
+    "trySandbox": "Ir ao modo livre",
+    "allSolved": "Todos os 14 desafios concluídos!",
+    "shareInvalid": "Monte uma equação equilibrada com x antes de compartilhar.",
+    "needBalanceToSolve": "Equilibre os dois lados com pelo menos um x antes de resolver.",
+    "solveHintSandbox": "Aplique a mesma operação nos dois lados para descobrir x."
   },
   "fr": {
     "name": "Français",
@@ -1840,7 +1915,14 @@ const messages = {
     "panAriaLeft": "Plateau gauche",
     "panAriaRight": "Plateau droit",
     "removePiece": "Toucher pour retirer",
-    "scaleAria": "Balance algébrique : {eq}"
+    "scaleAria": "Balance algébrique : {eq}",
+    "startSolve": "Résoudre",
+    "editPuzzle": "Modifier",
+    "trySandbox": "Essayer le mode libre",
+    "allSolved": "Les 14 défis sont terminés !",
+    "shareInvalid": "Créez une équation équilibrée avec x avant de partager.",
+    "needBalanceToSolve": "Équilibrez les deux plateaux avec au moins un x avant de résoudre.",
+    "solveHintSandbox": "Appliquez la même opération des deux côtés pour trouver x."
   },
   "de": {
     "name": "Deutsch",
@@ -1931,7 +2013,14 @@ const messages = {
     "panAriaLeft": "Linke Waagschale",
     "panAriaRight": "Rechte Waagschale",
     "removePiece": "Zum Entfernen tippen",
-    "scaleAria": "Messingwaage: {eq}"
+    "scaleAria": "Messingwaage: {eq}",
+    "startSolve": "Jetzt lösen",
+    "editPuzzle": "Aufgabe ändern",
+    "trySandbox": "Freier Modus",
+    "allSolved": "Alle 14 Aufgaben gelöst!",
+    "shareInvalid": "Stelle vor dem Teilen eine ausgeglichene Gleichung mit x auf.",
+    "needBalanceToSolve": "Bringe beide Seiten mit mindestens einem x ins Gleichgewicht.",
+    "solveHintSandbox": "Wende auf beiden Seiten dieselbe Rechenart an, um x zu finden."
   },
   "it": {
     "name": "Italiano",
@@ -2022,7 +2111,14 @@ const messages = {
     "panAriaLeft": "Piatto sinistro",
     "panAriaRight": "Piatto destro",
     "removePiece": "Tocca per rimuovere",
-    "scaleAria": "Bilancia algebrica: {eq}"
+    "scaleAria": "Bilancia algebrica: {eq}",
+    "startSolve": "Inizia a risolvere",
+    "editPuzzle": "Modifica esercizio",
+    "trySandbox": "Prova la modalità libera",
+    "allSolved": "Tutte le 14 sfide completate!",
+    "shareInvalid": "Crea un’equazione in equilibrio con x prima di condividere.",
+    "needBalanceToSolve": "Equilibra entrambi i piatti con almeno una x prima di risolvere.",
+    "solveHintSandbox": "Applica la stessa operazione su entrambi i lati per trovare x."
   },
   "ru": {
     "name": "Русский",
@@ -2113,7 +2209,14 @@ const messages = {
     "panAriaLeft": "Левая чаша",
     "panAriaRight": "Правая чаша",
     "removePiece": "Нажмите, чтобы убрать",
-    "scaleAria": "Латунные весы: {eq}"
+    "scaleAria": "Латунные весы: {eq}",
+    "startSolve": "Начать решение",
+    "editPuzzle": "Изменить задачу",
+    "trySandbox": "Свободный режим",
+    "allSolved": "Все 14 уровней пройдены!",
+    "shareInvalid": "Перед отправкой составьте уравновешенное уравнение с x.",
+    "needBalanceToSolve": "Уравновесьте обе чаши хотя бы с одним x перед решением.",
+    "solveHintSandbox": "Выполняйте одинаковые действия с обеими чашами, чтобы найти x."
   },
   "tr": {
     "name": "Türkçe",
@@ -2204,7 +2307,14 @@ const messages = {
     "panAriaLeft": "Sol kefe",
     "panAriaRight": "Sağ kefe",
     "removePiece": "Kaldırmak için dokun",
-    "scaleAria": "Pirinç terazi: {eq}"
+    "scaleAria": "Pirinç terazi: {eq}",
+    "startSolve": "Çözmeye başla",
+    "editPuzzle": "Soruyu düzenle",
+    "trySandbox": "Serbest moda geç",
+    "allSolved": "14 seviyenin tamamı bitti!",
+    "shareInvalid": "Paylaşmadan önce x içeren dengeli bir denklem kurun.",
+    "needBalanceToSolve": "Çözmeden önce en az bir x koyup iki kefeyi dengeleyin.",
+    "solveHintSandbox": "x değerini bulmak için iki tarafa da aynı işlemi uygulayın."
   },
   "ar": {
     "name": "العربية",
@@ -2295,7 +2405,14 @@ const messages = {
     "panAriaLeft": "الكفة اليسرى",
     "panAriaRight": "الكفة اليمنى",
     "removePiece": "اضغط للإزالة",
-    "scaleAria": "ميزان الجبر: {eq}"
+    "scaleAria": "ميزان الجبر: {eq}",
+    "startSolve": "ابدأ الحل",
+    "editPuzzle": "تعديل المسألة",
+    "trySandbox": "جرّب الوضع الحر",
+    "allSolved": "اكتملت جميع التحديات الأربعة عشر!",
+    "shareInvalid": "كوّن معادلة متوازنة تحتوي على x قبل المشاركة.",
+    "needBalanceToSolve": "وازن الكفتين بوجود x واحدة على الأقل قبل بدء الحل.",
+    "solveHintSandbox": "طبّق العملية نفسها على الطرفين لإيجاد قيمة x."
   },
   "hi": {
     "name": "हिन्दी",
@@ -2386,7 +2503,14 @@ const messages = {
     "panAriaLeft": "बायाँ पलड़ा",
     "panAriaRight": "दायाँ पलड़ा",
     "removePiece": "हटाने के लिए दबाएँ",
-    "scaleAria": "पीतल तराज़ू: {eq}"
+    "scaleAria": "पीतल तराज़ू: {eq}",
+    "startSolve": "हल शुरू करें",
+    "editPuzzle": "प्रश्न बदलें",
+    "trySandbox": "फ्री मोड आज़माएँ",
+    "allSolved": "सभी 14 स्तर पूरे हुए!",
+    "shareInvalid": "साझा करने से पहले x के साथ संतुलित समीकरण बनाएँ।",
+    "needBalanceToSolve": "हल शुरू करने से पहले कम से कम एक x रखकर दोनों पलड़े संतुलित करें।",
+    "solveHintSandbox": "x का मान निकालने के लिए दोनों तरफ़ एक ही क्रिया करें।"
   },
   "bn": {
     "name": "বাংলা",
@@ -2477,7 +2601,14 @@ const messages = {
     "panAriaLeft": "বাম পাল্লা",
     "panAriaRight": "ডান পাল্লা",
     "removePiece": "সরাতে চাপুন",
-    "scaleAria": "পিতলের দাঁড়িপাল্লা: {eq}"
+    "scaleAria": "পিতলের দাঁড়িপাল্লা: {eq}",
+    "startSolve": "সমাধান শুরু করুন",
+    "editPuzzle": "সমস্যা বদলান",
+    "trySandbox": "মুক্ত মোড দেখুন",
+    "allSolved": "সব ১৪টি ধাপ সম্পন্ন হয়েছে!",
+    "shareInvalid": "শেয়ার করার আগে x-সহ একটি ভারসাম্যপূর্ণ সমীকরণ তৈরি করুন।",
+    "needBalanceToSolve": "সমাধান শুরুর আগে অন্তত একটি x রেখে দুই পাশ সমান করুন।",
+    "solveHintSandbox": "x বের করতে দুই পাশে একই কাজ করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2568,7 +2699,14 @@ const messages = {
     "panAriaLeft": "Piring kiri",
     "panAriaRight": "Piring kanan",
     "removePiece": "Ketuk untuk hapus",
-    "scaleAria": "Neraca aljabar: {eq}"
+    "scaleAria": "Neraca aljabar: {eq}",
+    "startSolve": "Mulai pecahkan",
+    "editPuzzle": "Ubah soal",
+    "trySandbox": "Coba Mode Bebas",
+    "allSolved": "Semua 14 tantangan selesai!",
+    "shareInvalid": "Susun persamaan seimbang dengan x sebelum membagikan.",
+    "needBalanceToSolve": "Seimbangkan kedua sisi dengan minimal satu x sebelum memecahkan.",
+    "solveHintSandbox": "Lakukan operasi yang sama di kedua sisi untuk menemukan x."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2659,7 +2797,14 @@ const messages = {
     "panAriaLeft": "Đĩa trái",
     "panAriaRight": "Đĩa phải",
     "removePiece": "Chạm để bỏ",
-    "scaleAria": "Cân đại số: {eq}"
+    "scaleAria": "Cân đại số: {eq}",
+    "startSolve": "Bắt đầu giải",
+    "editPuzzle": "Sửa đề bài",
+    "trySandbox": "Thử chế độ tự do",
+    "allSolved": "Đã hoàn thành cả 14 thử thách!",
+    "shareInvalid": "Hãy xếp phương trình cân bằng có x trước khi chia sẻ.",
+    "needBalanceToSolve": "Hãy làm cân bằng hai đĩa cân và có ít nhất một x trước khi giải.",
+    "solveHintSandbox": "Thực hiện cùng một phép tính ở cả hai bên để tìm x."
   },
   "th": {
     "name": "ไทย",
@@ -2750,9 +2895,17 @@ const messages = {
     "panAriaLeft": "จานซ้าย",
     "panAriaRight": "จานขวา",
     "removePiece": "แตะเพื่อเอาออก",
-    "scaleAria": "ตาชั่งพีชคณิต: {eq}"
+    "scaleAria": "ตาชั่งพีชคณิต: {eq}",
+    "startSolve": "เริ่มแก้โจทย์",
+    "editPuzzle": "แก้ไขโจทย์",
+    "trySandbox": "ลองโหมดอิสระ",
+    "allSolved": "ผ่านครบทั้ง 14 ด่านแล้ว!",
+    "shareInvalid": "กรุณาจัดสมการให้สมดุลและมี x ก่อนแชร์",
+    "needBalanceToSolve": "กรุณาวาง x และทำให้ทั้งสองข้างสมดุลก่อนเริ่มแก้โจทย์",
+    "solveHintSandbox": "ทำวิธีเดียวกันทั้งสองข้างเพื่อหาค่า x"
   }
 };
+
 
 function matchLanguage(tag) {
   if (!tag) return;
@@ -2835,7 +2988,7 @@ function decomposeWeightsGrouped(amount, groups) {
 }
 
 function canDivideEqually(state, d) {
-  if (!Number.isInteger(d) || d < 2 || d > 4) return false;
+  if (!Number.isInteger(d) || d < 2 || d > 8) return false;
   if (state.lx === 0 && state.ln === 0 && state.rx === 0 && state.rn === 0) return false;
   return state.lx % d === 0 && state.ln % d === 0 && state.rx % d === 0 && state.rn % d === 0;
 }
@@ -2874,7 +3027,7 @@ function applyBothSidesOp(state, op, val) {
   }
   if (op === 'div') {
     const d = Number(val);
-    if (!Number.isInteger(d) || d < 2 || d > 4) return { ok: false, reason: 'invalid' };
+    if (!Number.isInteger(d) || d < 2 || d > 8) return { ok: false, reason: 'invalid' };
     if (!canDivideEqually(next, d)) {
       const badTerms = [];
       if (next.lx % d !== 0) badTerms.push(next.lx + 'x');
@@ -2893,12 +3046,13 @@ function applyBothSidesOp(state, op, val) {
 }
 
 function solveState(state, kind) {
+  const totals = computeTotals(state, state.x);
+  if (totals.left !== totals.right) return false;
   if (kind === 'balance') {
-    const totals = computeTotals(state, state.x);
-    return totals.left === totals.right && totals.left > 0;
+    return totals.left > 0;
   }
-  const leftSolved = state.lx === 1 && state.ln === 0 && state.rx === 0;
-  const rightSolved = state.rx === 1 && state.rn === 0 && state.lx === 0;
+  const leftSolved = state.lx === 1 && state.ln === 0 && state.rx === 0 && state.rn > 0;
+  const rightSolved = state.rx === 1 && state.rn === 0 && state.lx === 0 && state.ln > 0;
   return leftSolved || rightSolved;
 }
 
@@ -2950,7 +3104,7 @@ function suggestHint(state, kind) {
   }
   const coef = Math.max(state.lx, state.rx);
   if (coef > 1) {
-    for (const d of [2, 3, 4]) {
+    for (const d of [2, 3, 4, 5, 6, 7, 8]) {
       if (canDivideEqually(state, d)) return { op: 'div', val: d };
     }
   }
@@ -3104,6 +3258,8 @@ if (typeof module !== 'undefined') {
   const app = {
     langChoice: matchLanguage(new URLSearchParams(location.search).get('lang')) || readSavedLanguage(),
     mode: 'levels', // 'levels' | 'sandbox'
+    sandboxPhase: 'build', // 'build' | 'solve'
+    sandboxInitial: null,
     levelIndex: saved?.lastLevel ?? 0,
     solved: new Set(saved?.solved ?? []),
     sound: saved?.sound ?? true,
@@ -3432,13 +3588,21 @@ if (typeof module !== 'undefined') {
     render();
   }
 
-  // --- Toast ---
+  // --- Toast (Top Layer compatible) ---
   function showToast(text) {
     const toast = el('toast');
     toast.textContent = text;
     toast.hidden = false;
+    if (typeof toast.showPopover === 'function') {
+      try { toast.showPopover(); } catch {}
+    }
     clearTimeout(app.toastTimer);
-    app.toastTimer = setTimeout(() => { toast.hidden = true; }, 1850);
+    app.toastTimer = setTimeout(() => {
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+      toast.hidden = true;
+    }, 2000);
   }
 
   // --- Set Status Line ---
@@ -3469,7 +3633,8 @@ if (typeof module !== 'undefined') {
     const host = el(containerId);
     host.replaceChildren();
     const t = tDict();
-    const canRemove = app.mode === 'sandbox' || (app.mode === 'levels' && currentLevel().kind === 'balance');
+    const canRemove = (app.mode === 'sandbox' && app.sandboxPhase === 'build')
+      || (app.mode === 'levels' && currentLevel().kind === 'balance');
 
     const weights = groups > 1 && numAmount % groups === 0
       ? decomposeWeightsGrouped(numAmount, groups)
@@ -3500,12 +3665,11 @@ if (typeof module !== 'undefined') {
         groupItems.push(chunk);
       }
       const totalItems = groupItems.reduce((s, c) => s + c.length, 0);
-      if (totalItems > 0 && totalItems <= 16) {
-        const maxRows = Math.min(groups, 2);
-        const colGap = 12;
+      if (totalItems > 0 && totalItems <= 18) {
+        const colGap = groups >= 4 ? 7 : 11;
         const gWidths = groupItems.map(c => c.reduce((s, it, i) => s + it.w + (i ? 2 : 0), 0));
         const totalSingleW = gWidths.reduce((s, w) => s + w, 0) + colGap * (groups - 1);
-        const useSingleRow = totalSingleW <= 178 && maxRows > 0;
+        const useSingleRow = totalSingleW <= 188;
         if (useSingleRow) {
           let gx = -totalSingleW / 2;
           groupItems.forEach((chunk, gIdx) => {
@@ -3524,7 +3688,26 @@ if (typeof module !== 'undefined') {
             host.appendChild(box);
             let ix = gx;
             for (const it of chunk) {
-              const g = makeSvg('g', { transform: `translate(${ix.toFixed(1)} ${(102 - it.h).toFixed(1)})` });
+              const g = makeSvg('g', {
+                class: canRemove ? 'piece-node' : '',
+                transform: `translate(${ix.toFixed(1)} ${(102 - it.h).toFixed(1)})`
+              });
+              if (canRemove) {
+                g.setAttribute('role', 'button');
+                g.setAttribute('tabindex', '0');
+                g.setAttribute('aria-label', `${it.kind === 'x' ? 'x' : it.val} — ${t.removePiece}`);
+                const removeHandler = ev => {
+                  ev.stopPropagation();
+                  removePieceFromSide(side, it.kind, it.val);
+                };
+                g.addEventListener('click', removeHandler);
+                g.addEventListener('keydown', ev => {
+                  if (ev.key === 'Enter' || ev.key === ' ') {
+                    ev.preventDefault();
+                    removeHandler(ev);
+                  }
+                });
+              }
               if (it.kind === 'x') {
                 g.append(makeSvg('rect', { x: 0, y: 0, width: it.w, height: it.h, rx: 4, fill: 'url(#woodBlock)', stroke: '#8c6e46', 'stroke-width': 1.1 }));
                 const txt = makeSvg('text', { x: it.w / 2, y: it.h / 2 + 5, 'text-anchor': 'middle', 'font-family': 'Georgia, "Times New Roman", serif', 'font-style': 'italic', 'font-weight': 700, 'font-size': 16, fill: '#2a2620' });
@@ -3643,6 +3826,7 @@ if (typeof module !== 'undefined') {
     app.history = [];
     app.hideX = true;
     app.suggested = null;
+    app.dividePreview = 0;
     app.solvedBannerShown = false;
     app.targetPan = lvl.ln > lvl.rn ? 'right' : 'left';
     app.wasBalanced = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
@@ -3654,16 +3838,58 @@ if (typeof module !== 'undefined') {
 
   function enterSandbox(customState) {
     app.mode = 'sandbox';
-    app.board = customState
-      ? { lx: customState.lx, ln: customState.ln, rx: customState.rx, rn: customState.rn, x: customState.x }
-      : { lx: 2, ln: 3, rx: 0, rn: 11, x: 4 };
+    if (customState) {
+      app.board = { lx: customState.lx, ln: customState.ln, rx: customState.rx, rn: customState.rn, x: customState.x };
+      app.sandboxPhase = 'solve';
+      app.sandboxInitial = { ...app.board };
+      app.hideX = true;
+      setStatus('solveHintSandbox');
+    } else {
+      app.board = { lx: 0, ln: 0, rx: 0, rn: 0, x: 4 };
+      app.sandboxPhase = 'build';
+      app.sandboxInitial = null;
+      app.hideX = false;
+      app.targetPan = 'left';
+      setStatus('buildHint');
+    }
     app.history = [];
     app.suggested = null;
+    app.dividePreview = 0;
     app.solvedBannerShown = false;
     app.wasBalanced = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
-    setStatus('buildHint');
     setTargetTilt(0);
     render();
+  }
+
+  function toggleSandboxPhase() {
+    if (app.mode !== 'sandbox') return;
+    if (app.sandboxPhase === 'build') {
+      const totals = computeTotals(app.board, app.board.x);
+      const hasUniqueX = (app.board.lx > 0 || app.board.rx > 0) && app.board.lx !== app.board.rx;
+      if (totals.left !== totals.right || !hasUniqueX || totals.left === 0) {
+        playGentleError();
+        setStatus('needBalanceToSolve', null, 'error');
+        return;
+      }
+      app.sandboxInitial = { ...app.board };
+      app.sandboxPhase = 'solve';
+      app.hideX = true;
+      app.history = [];
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      playWoodTock();
+      setStatus('solveHintSandbox');
+      render();
+    } else {
+      app.sandboxPhase = 'build';
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      playWoodTock();
+      setStatus('buildHint');
+      render();
+    }
   }
 
   function pushUndo() {
@@ -3676,9 +3902,15 @@ if (typeof module !== 'undefined') {
     const nowBalanced = totals.left === totals.right;
     const isLevelMode = app.mode === 'levels';
     const lvl = currentLevel();
-    const solved = isLevelMode ? solveState(app.board, lvl.kind) : solveState(app.board, 'solve');
+    const solved = isLevelMode
+      ? solveState(app.board, lvl.kind)
+      : (app.sandboxPhase === 'solve' && solveState(app.board, 'solve'));
 
     setTargetTilt(impulse);
+
+    if (!solved) {
+      app.solvedBannerShown = false;
+    }
 
     if (solved && !app.solvedBannerShown) {
       app.solvedBannerShown = true;
@@ -3688,7 +3920,8 @@ if (typeof module !== 'undefined') {
       }
       playBrassResonance();
       triggerBalancePulse();
-      setStatus('solvedLabel', null, 'solved');
+      const isFinalLevel = isLevelMode && app.levelIndex === LEVELS.length - 1;
+      setStatus(isFinalLevel ? 'allSolved' : 'solvedLabel', null, 'solved');
     } else if (nowBalanced && !prevBalanced) {
       playBrassResonance();
       triggerBalancePulse();
@@ -3768,6 +4001,7 @@ if (typeof module !== 'undefined') {
     const prevBal = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
     app.board = res.state;
     app.suggested = null;
+    app.dividePreview = 0;
 
     if (op === 'div') {
       playBrassDivide(val);
@@ -3787,6 +4021,7 @@ if (typeof module !== 'undefined') {
     if (!app.history.length) return;
     app.board = app.history.pop();
     app.suggested = null;
+    app.dividePreview = 0;
     app.solvedBannerShown = false;
     playWoodTock();
     setStatus('didUndo');
@@ -3796,11 +4031,31 @@ if (typeof module !== 'undefined') {
 
   function handleReset() {
     if (app.mode === 'levels') {
-      loadLevel(app.levelIndex);
+      const lvl = currentLevel();
+      const same = app.board.lx === lvl.lx && app.board.ln === lvl.ln && app.board.rx === lvl.rx && app.board.rn === lvl.rn;
+      if (!same) pushUndo();
+      app.board = { lx: lvl.lx, ln: lvl.ln, rx: lvl.rx, rn: lvl.rn, x: lvl.x };
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      app.targetPan = lvl.ln > lvl.rn ? 'right' : 'left';
+      setStatus('didReset');
+      setTargetTilt(0);
+      render();
+    } else if (app.sandboxPhase === 'solve' && app.sandboxInitial) {
+      pushUndo();
+      app.board = { ...app.sandboxInitial };
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      setStatus('didReset');
+      setTargetTilt(0);
+      render();
     } else {
       pushUndo();
       app.board = { lx: 0, ln: 0, rx: 0, rn: 0, x: app.board.x };
       app.suggested = null;
+      app.dividePreview = 0;
       app.solvedBannerShown = false;
       setStatus('didReset');
       setTargetTilt(0);
@@ -3810,6 +4065,10 @@ if (typeof module !== 'undefined') {
   }
 
   function handleHint() {
+    if (app.mode === 'sandbox' && app.sandboxPhase === 'build') {
+      setStatus('buildHint', null, 'hint');
+      return;
+    }
     const kind = app.mode === 'levels' ? currentLevel().kind : 'solve';
     const hint = suggestHint(app.board, kind);
     if (!hint) {
@@ -3834,7 +4093,20 @@ if (typeof module !== 'undefined') {
   }
 
   function handleShare() {
-    const hash = app.mode === 'levels' ? buildLevelHash(app.levelIndex) : buildPuzzleHash(app.board);
+    const t = tDict();
+    let hash;
+    if (app.mode === 'levels') {
+      hash = buildLevelHash(app.levelIndex);
+    } else {
+      const shareBoard = (app.sandboxPhase === 'solve' && app.sandboxInitial) ? app.sandboxInitial : app.board;
+      hash = buildPuzzleHash(shareBoard);
+      if (!parsePuzzleHash(hash)) {
+        playGentleError();
+        setStatus('shareInvalid', null, 'error');
+        showToast(t.shareInvalid);
+        return;
+      }
+    }
     let url;
     if (location.protocol === 'file:') {
       url = 'https://peterkuo.github.io/balance-beam/' + hash;
@@ -3846,7 +4118,6 @@ if (typeof module !== 'undefined') {
       u.hash = hash;
       url = u.toString();
     }
-    const t = tDict();
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(url).then(
         () => showToast(t.copied),
@@ -3872,11 +4143,15 @@ if (typeof module !== 'undefined') {
   function render() {
     const t = tDict();
     const isLevels = app.mode === 'levels';
+    const isSandboxBuild = !isLevels && app.sandboxPhase === 'build';
+    const isSandboxSolve = !isLevels && app.sandboxPhase === 'solve';
     const lvl = currentLevel();
     const isBalanceIntro = isLevels && lvl.kind === 'balance';
     const eq = formatEquation(app.board, app.board.x);
     const balanced = eq.diff === 0;
-    const isSolved = isLevels ? solveState(app.board, lvl.kind) : solveState(app.board, 'solve');
+    const isSolved = isLevels
+      ? solveState(app.board, lvl.kind)
+      : (isSandboxSolve && solveState(app.board, 'solve'));
 
     // Mode tabs & meta bars
     el('modeChallenges').setAttribute('aria-selected', String(isLevels));
@@ -3889,9 +4164,15 @@ if (typeof module !== 'undefined') {
     el('prevLevel').disabled = app.levelIndex <= 0;
     el('nextLevel').disabled = app.levelIndex >= LEVELS.length - 1;
 
-    el('xValueDisplay').textContent = String(app.board.x);
+    el('xValueDisplay').textContent = app.hideX ? '?' : String(app.board.x);
+    el('xDec').disabled = app.hideX || isSandboxSolve;
+    el('xInc').disabled = app.hideX || isSandboxSolve;
     el('toggleXVis').textContent = app.hideX ? t.showX : t.hideX;
     el('toggleXVis').setAttribute('aria-pressed', String(!app.hideX));
+
+    const phaseBtn = el('sandboxPhaseBtn');
+    phaseBtn.textContent = isSandboxBuild ? t.startSolve : t.editPuzzle;
+    phaseBtn.classList.toggle('is-primary-chip', isSandboxBuild);
 
     // Equation readout
     el('eqLeft').textContent = eq.leftText;
@@ -3912,11 +4193,27 @@ if (typeof module !== 'undefined') {
     el('zeroDot').setAttribute('fill', balanced ? '#2f5e48' : '#8b6626');
     el('zeroHalo').setAttribute('opacity', balanced ? '0.18' : '0');
 
+    // Active pan SVG highlight when placing weights
+    const showPanHighlight = isBalanceIntro || isSandboxBuild;
+    el('leftPanGroup').classList.toggle('is-active-pan', showPanHighlight && (app.targetPan === 'left' || app.targetPan === 'both'));
+    el('rightPanGroup').classList.toggle('is-active-pan', showPanHighlight && (app.targetPan === 'right' || app.targetPan === 'both'));
+
     // Controls visibility
-    el('placeControls').hidden = !(isBalanceIntro || !isLevels);
+    el('placeControls').hidden = !(isBalanceIntro || isSandboxBuild);
     el('addX').hidden = isBalanceIntro;
     el('targetBoth').hidden = isBalanceIntro;
-    el('axiomControls').hidden = isBalanceIntro;
+    el('axiomControls').hidden = isBalanceIntro || isSandboxBuild;
+
+    // Dynamic division button for coefficients 5..8
+    const coef = Math.max(app.board.lx, app.board.rx);
+    const divDyn = el('divDynamic');
+    if (coef >= 5 && coef <= 8) {
+      divDyn.hidden = false;
+      divDyn.dataset.val = String(coef);
+      divDyn.textContent = '÷' + coef;
+    } else {
+      divDyn.hidden = true;
+    }
 
     for (const [id, pan] of [['targetLeft', 'left'], ['targetRight', 'right'], ['targetBoth', 'both']]) {
       el(id).setAttribute('aria-pressed', String(app.targetPan === pan));
@@ -3936,23 +4233,24 @@ if (typeof module !== 'undefined') {
         const hit = el('sub' + app.suggested.val);
         if (hit) hit.classList.add('is-suggested');
       } else if (app.suggested.op === 'div') {
-        const hit = el('div' + app.suggested.val);
+        const hit = el('div' + app.suggested.val) || (!divDyn.hidden && Number(divDyn.dataset.val) === app.suggested.val ? divDyn : null);
         if (hit) hit.classList.add('is-suggested');
       }
     }
 
     // Subtle visual muting for non-applicable both-sides axiom ops (kept clickable for learning!)
     for (const btn of document.querySelectorAll('.op-btn')) {
+      if (btn.hidden) continue;
       const op = btn.dataset.op;
       const val = Number(btn.dataset.val);
       const valid = applyBothSidesOp(app.board, op, val).ok;
       btn.classList.toggle('is-muted', !valid);
     }
 
-    // Render SVG pan weights (show equal dashed groups when hinting ÷d)
-    const divGroups = (app.suggested?.op === 'div' && canDivideEqually(app.board, app.suggested.val))
-      ? app.suggested.val
-      : app.dividePreview;
+    // Render SVG pan weights (show equal dashed groups when hinting or hovering ÷d)
+    const activePreview = app.dividePreview > 1 && canDivideEqually(app.board, app.dividePreview) ? app.dividePreview : 0;
+    const divGroups = activePreview
+      || ((app.suggested?.op === 'div' && canDivideEqually(app.board, app.suggested.val)) ? app.suggested.val : 0);
     renderPanItems('leftItems', 'left', app.board.lx, app.board.ln, divGroups);
     renderPanItems('rightItems', 'right', app.board.rx, app.board.rn, divGroups);
 
@@ -3970,10 +4268,13 @@ if (typeof module !== 'undefined') {
       el('statusLine').className = 'status-line';
     }
 
-    // Undo / Next CTA
+    // Undo / Next CTA (separate row so util-row never jumps)
     el('undoBtn').disabled = app.history.length === 0;
-    const showNext = isLevels && isSolved && app.levelIndex < LEVELS.length - 1;
-    el('nextCta').hidden = !showNext;
+    const showNext = isLevels && isSolved;
+    el('ctaRow').hidden = !showNext;
+    if (showNext) {
+      el('nextCta').textContent = app.levelIndex < LEVELS.length - 1 ? t.nextLevel : t.trySandbox;
+    }
   }
 
   function renderLevelsDialog() {
@@ -4038,26 +4339,30 @@ if (typeof module !== 'undefined') {
 
   el('modeChallenges').onclick = () => loadLevel(app.levelIndex);
   el('modeSandbox').onclick = () => enterSandbox();
+  el('sandboxPhaseBtn').onclick = toggleSandboxPhase;
   el('prevLevel').onclick = () => loadLevel(app.levelIndex - 1);
   el('nextLevel').onclick = () => loadLevel(app.levelIndex + 1);
-  el('nextCta').onclick = () => loadLevel(app.levelIndex + 1);
+  el('nextCta').onclick = () => {
+    if (app.levelIndex < LEVELS.length - 1) loadLevel(app.levelIndex + 1);
+    else enterSandbox();
+  };
 
   el('targetLeft').onclick = () => { app.targetPan = 'left'; render(); };
   el('targetRight').onclick = () => { app.targetPan = 'right'; render(); };
   el('targetBoth').onclick = () => { app.targetPan = 'both'; render(); };
 
-  // Clicking empty pan area selects that pan as target (in Balance Intro / Sandbox)
+  // Clicking empty pan area selects that pan as target (in Balance Intro / Sandbox Build)
   for (const [id, side] of [['leftPanGroup', 'left'], ['rightPanGroup', 'right']]) {
     const pan = el(id);
     pan.addEventListener('click', () => {
-      if (app.mode === 'sandbox' || (app.mode === 'levels' && currentLevel().kind === 'balance')) {
+      if ((app.mode === 'sandbox' && app.sandboxPhase === 'build') || (app.mode === 'levels' && currentLevel().kind === 'balance')) {
         app.targetPan = side;
         render();
       }
     });
     pan.addEventListener('keydown', ev => {
       if (ev.key === 'Enter' || ev.key === ' ') {
-        if (app.mode === 'sandbox' || (app.mode === 'levels' && currentLevel().kind === 'balance')) {
+        if ((app.mode === 'sandbox' && app.sandboxPhase === 'build') || (app.mode === 'levels' && currentLevel().kind === 'balance')) {
           ev.preventDefault();
           app.targetPan = side;
           render();
@@ -4073,17 +4378,41 @@ if (typeof module !== 'undefined') {
 
   for (const [id, op, val] of [
     ['sub1', 'sub', 1], ['sub2', 'sub', 2], ['sub5', 'sub', 5],
-    ['subX', 'subX', 1], ['div2', 'div', 2], ['div3', 'div', 3], ['div4', 'div', 4]
+    ['subX', 'subX', 1]
   ]) {
     el(id).onclick = () => handleAxiom(op, val);
   }
 
+  for (const id of ['div2', 'div3', 'div4', 'divDynamic']) {
+    const btn = el(id);
+    btn.onclick = () => handleAxiom('div', Number(btn.dataset.val));
+    const showPreview = () => {
+      const d = Number(btn.dataset.val);
+      if (canDivideEqually(app.board, d)) {
+        app.dividePreview = d;
+        render();
+      }
+    };
+    const clearPreview = () => {
+      if (app.dividePreview !== 0) {
+        app.dividePreview = 0;
+        render();
+      }
+    };
+    btn.addEventListener('pointerenter', showPreview);
+    btn.addEventListener('focus', showPreview);
+    btn.addEventListener('pointerleave', clearPreview);
+    btn.addEventListener('blur', clearPreview);
+  }
+
   el('xDec').onclick = () => {
+    if (app.hideX || (app.mode === 'sandbox' && app.sandboxPhase === 'solve')) return;
     app.board.x = Math.max(1, app.board.x - 1);
     setTargetTilt(0);
     render();
   };
   el('xInc').onclick = () => {
+    if (app.hideX || (app.mode === 'sandbox' && app.sandboxPhase === 'solve')) return;
     app.board.x = Math.min(20, app.board.x + 1);
     setTargetTilt(0);
     render();
@@ -4113,7 +4442,7 @@ if (typeof module !== 'undefined') {
     else suspendAudio();
   };
 
-  // Keyboard shortcuts (`?` opens Help, `Escape` closes dialogs naturally, `z` undo)
+  // Keyboard shortcuts (`?` opens Help, `Escape` closes dialogs naturally, `z` undo, arrows switch levels)
   document.addEventListener('keydown', ev => {
     if (ev.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ev.target.tagName)) return;
     if (ev.key === '?' && !el('helpDialog').open) {
@@ -4122,6 +4451,14 @@ if (typeof module !== 'undefined') {
     } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !ev.shiftKey) {
       ev.preventDefault();
       handleUndo();
+    } else if (app.mode === 'levels' && !el('helpDialog').open && !el('levelsDialog').open && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      if (ev.key === 'ArrowLeft' && app.levelIndex > 0) {
+        ev.preventDefault();
+        loadLevel(app.levelIndex - 1);
+      } else if (ev.key === 'ArrowRight' && app.levelIndex < LEVELS.length - 1) {
+        ev.preventDefault();
+        loadLevel(app.levelIndex + 1);
+      }
     }
   });
 

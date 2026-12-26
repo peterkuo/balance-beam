@@ -13,6 +13,7 @@
   - 數學算式區、SVG 天平與兩側運算鈕固定 `dir="ltr"`，保護 `ar` RTL 語系可讀性。
 
 ## 檔案分工、資料保存、版本與快取機制
+- 目前版本：`v002 · Beta`（2026-12-26 依 `docs/REVIEW.md` 完成關鍵 Bug 與 Top 3 修繕）。
 - `index.html`、`style.css`：主畫面、SVG 天平、雙模式操作區、關卡選擇窗與說明彈窗。
 - `levels.js`：14 關題庫、等量公理純函式、提示推導、砝碼分解與 `#` 分享連結解析／序列化。
 - `locales.js`：完整 18 語系翻譯與語言偵測（`zh-TW`/`zh-CN`/`en`/`ja`/`ko`/`es`/`pt`/`fr`/`de`/`it`/`ru`/`tr`/`ar`/`hi`/`bn`/`id`/`vi`/`th`）。
@@ -50,11 +51,15 @@ node tools/preview.mjs
 - GoatCounter 端點：`https://taione.goatcounter.com/count`，固定路徑 `/balance-beam/`，標題 `balance-beam`；排除查詢參數、片段、本機預覽與離線單檔。尚未設定 Google Search Console 驗證標籤。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：19/19 PASS（含 18 語系、離線單檔與白名單、R037 快取隔離、GoatCounter 隱私隔離、歷史封存隔離、14 關等量公理數學不變量、分享連結解析往返）。
-- `node tools/stability-lint.mjs balance-beam --strict`：PASS（0 error, 0 warn）。
+- **v002 修繕摘要（2026-12-26，對標 `docs/REVIEW.md`）**：
+  - 修正 Sandbox 放第一塊 `x` 傾斜即誤判過關的邏輯漏洞（`levels.js` `solveState` 必驗左右平衡且非零、`app.js` 離開已解態重置 `solvedBannerShown`）。
+  - 修正隱藏 `x` 時頂部 `#xValueDisplay` 明碼洩題問題（隱藏時顯示 `?` 並鎖定微調鈕，分享連結 `#mode=custom` 預設進入解題模式隱藏 `x`）。
+  - 為 Sandbox 導入「開始解題 ⇄ 修改題目」兩段式切換（清盤開局、鎖定題目快照供 `#shareBtn` 分享原題、未配平題目拒絕產生壞連結並友善提示、大幅精簡手機首屏控件數）。
+  - 補齊係數 `5`～`8` 除法支援與動態 `÷k` 按鈕，接活 `dividePreview` 讓 `÷d` hover/focus 即時預覽 SVG 虛線等分框並補齊分組分支移除點擊事件。
+  - 關卡「重設」改為保留 `app.history` 可 Undo（R099）、`#nextCta` 移出 `.util-row` 消除過關跳動並補齊第 14 關破關「進入自由出題」收尾出口、補上 SVG 選中秤盤高亮、Top Layer `popover="manual"` Toast（R098）、鍵盤左右鍵切關，以及 18 語系 7 個新鍵值完整翻譯。
+- `node --test tools/verify.mjs`：19/19 PASS（含 `solveState` 未平衡必為 `false`、`÷5`/`÷7` 演算與提示、18 語系、離線單檔 `v002`、R037 快取隔離、GoatCounter 隱私隔離、歷史封存隔離）。
+- `node tools/stability-lint.mjs balance-beam`：PASS（0 error, 0 warn）。
 - `node tools/stability-smoke.mjs balance-beam`：PASS（5/5 gates：clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
-- 專屬無頭 Edge CDP E2E（7/7 suites）：0 console.error／0 pageerror／0 HTTP 4xx；驗證 `lvl-10`（`2x+3=11`）禁除提示 → `−2` → `−1` → Hint 分組虛線框（4 框） → `÷2` 求解 `x=4` 與 `localStorage` 保存、`lvl-1` 傾倒至歸零、`lvl-13`（`2x+3=x+8`）`−x` 求解、自由出題／復原／說明彈窗連結、1280×800／390×844／844×390、`de` 最長字串與 `ar` RTL 算式維持 LTR 且零水平溢位、直接以 `file://` 開啟 `offline.html` 切換繁中並解題。
-- 視覺檢視：已人工檢視 `icons/app-512.png`、桌機 `1280×800`（`lvl-10` 初始與 `÷2` 提示分組）、手機 `390×844`（繁中與阿拉伯文 RTL）截圖，首屏完整呈現、無重疊與抖動。
 - 實機待測：iPhone Safari／加入主畫面頂部清晰度與靜音撥片下音效、Android Chrome 安裝與多份行為、實機長按複製與 `Ctrl+S`/`⌘S` 下載重開。
 
 ## 已知限制與下一步

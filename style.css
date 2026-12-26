@@ -259,8 +259,8 @@ button:disabled {
 }
 
 .mini-step {
-  min-width: 38px;
-  min-height: 38px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   font-size: 1.15rem;
   background: var(--chip-bg);
@@ -280,6 +280,13 @@ button:disabled {
   border-color: var(--accent);
   color: var(--accent-deep);
   font-weight: 600;
+}
+
+.toggle-chip.is-primary-chip {
+  background: var(--balanced);
+  border-color: #214635;
+  color: #fbf9f4;
+  font-weight: 650;
 }
 
 /* Main Stage Card */
@@ -375,6 +382,11 @@ button:disabled {
 .pan-hit { cursor: pointer; }
 .piece-node { cursor: pointer; }
 .piece-node:hover { filter: brightness(1.06); }
+.is-active-pan .pan-rim {
+  stroke: #2f5e48;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 5px rgba(47, 94, 72, 0.42));
+}
 
 .piece-ghost {
   pointer-events: none;
@@ -494,6 +506,7 @@ button:disabled {
   border-color: #b4cbbe;
   color: #214635;
 }
+.op-btn[hidden] { display: none; }
 
 .op-btn.is-muted {
   opacity: 0.52;
@@ -508,14 +521,14 @@ button:disabled {
 }
 
 .util-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
   gap: 8px;
 }
 
 .util-btn {
-  flex: 1 1 82px;
+  width: 100%;
   min-height: 44px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -523,8 +536,13 @@ button:disabled {
   font-weight: 550;
 }
 
+.cta-row {
+  display: flex;
+}
+.cta-row[hidden] { display: none; }
+
 .cta-btn {
-  flex: 2 1 120px;
+  width: 100%;
   min-height: 46px;
   background: var(--balanced);
   border: 1px solid #214635;
@@ -533,11 +551,12 @@ button:disabled {
   font-weight: 650;
 }
 
-.cta-btn[hidden] { display: none; }
-
-/* Subtle Toast & Error Bar */
+/* Subtle Toast & Error Bar (Top Layer compatible) */
 .toast {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
   inset-block-end: max(20px, env(safe-area-inset-bottom));
   inset-inline-start: 50%;
   transform: translateX(-50%);
@@ -550,6 +569,8 @@ button:disabled {
   box-shadow: 0 4px 18px rgba(42, 38, 32, 0.24);
   z-index: 40;
   pointer-events: none;
+  max-width: min(92vw, 28rem);
+  text-align: center;
 }
 html[dir="rtl"] .toast { transform: translateX(50%); }
 .toast[hidden] { display: none; }

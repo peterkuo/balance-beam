@@ -60,7 +60,7 @@ function decomposeWeightsGrouped(amount, groups) {
 }
 
 function canDivideEqually(state, d) {
-  if (!Number.isInteger(d) || d < 2 || d > 4) return false;
+  if (!Number.isInteger(d) || d < 2 || d > 8) return false;
   if (state.lx === 0 && state.ln === 0 && state.rx === 0 && state.rn === 0) return false;
   return state.lx % d === 0 && state.ln % d === 0 && state.rx % d === 0 && state.rn % d === 0;
 }
@@ -99,7 +99,7 @@ function applyBothSidesOp(state, op, val) {
   }
   if (op === 'div') {
     const d = Number(val);
-    if (!Number.isInteger(d) || d < 2 || d > 4) return { ok: false, reason: 'invalid' };
+    if (!Number.isInteger(d) || d < 2 || d > 8) return { ok: false, reason: 'invalid' };
     if (!canDivideEqually(next, d)) {
       const badTerms = [];
       if (next.lx % d !== 0) badTerms.push(next.lx + 'x');
@@ -118,12 +118,13 @@ function applyBothSidesOp(state, op, val) {
 }
 
 function solveState(state, kind) {
+  const totals = computeTotals(state, state.x);
+  if (totals.left !== totals.right) return false;
   if (kind === 'balance') {
-    const totals = computeTotals(state, state.x);
-    return totals.left === totals.right && totals.left > 0;
+    return totals.left > 0;
   }
-  const leftSolved = state.lx === 1 && state.ln === 0 && state.rx === 0;
-  const rightSolved = state.rx === 1 && state.rn === 0 && state.lx === 0;
+  const leftSolved = state.lx === 1 && state.ln === 0 && state.rx === 0 && state.rn > 0;
+  const rightSolved = state.rx === 1 && state.rn === 0 && state.lx === 0 && state.ln > 0;
   return leftSolved || rightSolved;
 }
 
@@ -175,7 +176,7 @@ function suggestHint(state, kind) {
   }
   const coef = Math.max(state.lx, state.rx);
   if (coef > 1) {
-    for (const d of [2, 3, 4]) {
+    for (const d of [2, 3, 4, 5, 6, 7, 8]) {
       if (canDivideEqually(state, d)) return { op: 'div', val: d };
     }
   }

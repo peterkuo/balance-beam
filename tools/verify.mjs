@@ -9,7 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
-const { LEVELS, applyBothSidesOp, parsePuzzleHash, buildPuzzleHash, solveState, computeTotals } = createRequire(import.meta.url)('../levels.js');
+const { LEVELS, applyBothSidesOp, parsePuzzleHash, buildPuzzleHash, solveState, computeTotals, suggestHint, canDivideEqually } = createRequire(import.meta.url)('../levels.js');
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -375,4 +375,24 @@ test('all algebra levels satisfy equilibrium, integer solutions, and axiom opera
   assert.deepEqual(parsePuzzleHash(hash), { mode: 'custom', lx: 2, ln: 3, rx: 0, rn: 11, x: 4 });
   assert.equal(parsePuzzleHash('#mode=custom&lx=2&ln=3&rx=2&rn=3'), null);
   assert.equal(parsePuzzleHash('#mode=custom&lx=999&ln=0&rx=0&rn=0'), null);
+
+  // Unbalanced single x must NEVER be considered solved (REVIEW.md Bug 1)
+  assert.equal(solveState({ lx: 1, ln: 0, rx: 0, rn: 0, x: 4 }, 'solve'), false);
+  assert.equal(solveState({ lx: 0, ln: 0, rx: 1, rn: 0, x: 4 }, 'solve'), false);
+  assert.equal(solveState({ lx: 1, ln: 0, rx: 0, rn: 3, x: 4 }, 'solve'), false);
+  assert.equal(solveState({ lx: 1, ln: 0, rx: 0, rn: 4, x: 4 }, 'solve'), true);
+
+  // Coefficients 5..8 division support and hints (REVIEW.md Bug 4)
+  const fiveX = { lx: 5, ln: 0, rx: 0, rn: 15, x: 3 };
+  assert.equal(canDivideEqually(fiveX, 5), true);
+  assert.deepEqual(suggestHint(fiveX, 'solve'), { op: 'div', val: 5 });
+  const div5 = applyBothSidesOp(fiveX, 'div', 5);
+  assert.equal(div5.ok, true);
+  assert.equal(solveState(div5.state, 'solve'), true);
+
+  const sevenX = { lx: 7, ln: 0, rx: 0, rn: 14, x: 2 };
+  assert.deepEqual(suggestHint(sevenX, 'solve'), { op: 'div', val: 7 });
+  const div7 = applyBothSidesOp(sevenX, 'div', 7);
+  assert.equal(div7.ok, true);
+  assert.equal(solveState(div7.state, 'solve'), true);
 });

@@ -75,6 +75,7 @@
           <button id="xInc" type="button" class="mini-step" aria-label="Increase x">+</button>
         </label>
         <button id="toggleXVis" type="button" class="toggle-chip" aria-pressed="false" data-text="hideX">Hide x</button>
+        <button id="sandboxPhaseBtn" type="button" class="toggle-chip is-primary-chip" data-text="startSolve">Start solving</button>
       </div>
     </section>
 
@@ -190,7 +191,7 @@
             <line x1="0" y1="4" x2="0" y2="108" stroke="#c39a4b" stroke-width="1" stroke-opacity="0.45"></line>
             <g id="leftItems"></g>
             <path d="M -92 108 Q 0 132 92 108 L 84 114 Q 0 138 -84 114 Z" fill="url(#brassPan)" stroke="#6b4e1c" stroke-width="0.9"></path>
-            <rect x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
+            <rect class="pan-rim" x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
             <text id="leftPanTotal" x="0" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#635b4f" style="font-variant-numeric:tabular-nums"></text>
             <rect x="-96" y="16" width="192" height="114" fill="transparent" class="pan-hit"></rect>
           </g>
@@ -202,7 +203,7 @@
             <line x1="0" y1="4" x2="0" y2="108" stroke="#c39a4b" stroke-width="1" stroke-opacity="0.45"></line>
             <g id="rightItems"></g>
             <path d="M -92 108 Q 0 132 92 108 L 84 114 Q 0 138 -84 114 Z" fill="url(#brassPan)" stroke="#6b4e1c" stroke-width="0.9"></path>
-            <rect x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
+            <rect class="pan-rim" x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
             <text id="rightPanTotal" x="0" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#635b4f" style="font-variant-numeric:tabular-nums"></text>
             <rect x="-96" y="16" width="192" height="114" fill="transparent" class="pan-hit"></rect>
           </g>
@@ -250,6 +251,7 @@
               <button id="div2" type="button" class="op-btn is-div-op" data-op="div" data-val="2">÷2</button>
               <button id="div3" type="button" class="op-btn is-div-op" data-op="div" data-val="3">÷3</button>
               <button id="div4" type="button" class="op-btn is-div-op" data-op="div" data-val="4">÷4</button>
+              <button id="divDynamic" type="button" class="op-btn is-div-op" data-op="div" data-val="5" hidden>÷5</button>
             </div>
           </div>
         </div>
@@ -260,11 +262,14 @@
         <button id="undoBtn" type="button" class="util-btn" disabled data-text="undo">Undo</button>
         <button id="hintBtn" type="button" class="util-btn" data-text="hint">Hint</button>
         <button id="resetBtn" type="button" class="util-btn" data-text="reset">Reset</button>
-        <button id="nextCta" type="button" class="cta-btn" hidden data-text="nextLevel">Next</button>
+      </div>
+
+      <div id="ctaRow" class="cta-row" hidden>
+        <button id="nextCta" type="button" class="cta-btn" data-text="nextLevel">Next</button>
       </div>
     </section>
 
-    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
     <div id="errorBar" class="error-bar" role="alert" hidden>
       <span data-text="errorFallback">Something went wrong. Reload to restore.</span>
       <button id="reloadBtn" type="button" class="util-btn" data-text="reload">Reload</button>

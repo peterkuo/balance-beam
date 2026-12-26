@@ -67,6 +67,8 @@
   const app = {
     langChoice: matchLanguage(new URLSearchParams(location.search).get('lang')) || readSavedLanguage(),
     mode: 'levels', // 'levels' | 'sandbox'
+    sandboxPhase: 'build', // 'build' | 'solve'
+    sandboxInitial: null,
     levelIndex: saved?.lastLevel ?? 0,
     solved: new Set(saved?.solved ?? []),
     sound: saved?.sound ?? true,
@@ -395,13 +397,21 @@
     render();
   }
 
-  // --- Toast ---
+  // --- Toast (Top Layer compatible) ---
   function showToast(text) {
     const toast = el('toast');
     toast.textContent = text;
     toast.hidden = false;
+    if (typeof toast.showPopover === 'function') {
+      try { toast.showPopover(); } catch {}
+    }
     clearTimeout(app.toastTimer);
-    app.toastTimer = setTimeout(() => { toast.hidden = true; }, 1850);
+    app.toastTimer = setTimeout(() => {
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+      toast.hidden = true;
+    }, 2000);
   }
 
   // --- Set Status Line ---
@@ -432,7 +442,8 @@
     const host = el(containerId);
     host.replaceChildren();
     const t = tDict();
-    const canRemove = app.mode === 'sandbox' || (app.mode === 'levels' && currentLevel().kind === 'balance');
+    const canRemove = (app.mode === 'sandbox' && app.sandboxPhase === 'build')
+      || (app.mode === 'levels' && currentLevel().kind === 'balance');
 
     const weights = groups > 1 && numAmount % groups === 0
       ? decomposeWeightsGrouped(numAmount, groups)
@@ -463,12 +474,11 @@
         groupItems.push(chunk);
       }
       const totalItems = groupItems.reduce((s, c) => s + c.length, 0);
-      if (totalItems > 0 && totalItems <= 16) {
-        const maxRows = Math.min(groups, 2);
-        const colGap = 12;
+      if (totalItems > 0 && totalItems <= 18) {
+        const colGap = groups >= 4 ? 7 : 11;
         const gWidths = groupItems.map(c => c.reduce((s, it, i) => s + it.w + (i ? 2 : 0), 0));
         const totalSingleW = gWidths.reduce((s, w) => s + w, 0) + colGap * (groups - 1);
-        const useSingleRow = totalSingleW <= 178 && maxRows > 0;
+        const useSingleRow = totalSingleW <= 188;
         if (useSingleRow) {
           let gx = -totalSingleW / 2;
           groupItems.forEach((chunk, gIdx) => {
@@ -487,7 +497,26 @@
             host.appendChild(box);
             let ix = gx;
             for (const it of chunk) {
-              const g = makeSvg('g', { transform: `translate(${ix.toFixed(1)} ${(102 - it.h).toFixed(1)})` });
+              const g = makeSvg('g', {
+                class: canRemove ? 'piece-node' : '',
+                transform: `translate(${ix.toFixed(1)} ${(102 - it.h).toFixed(1)})`
+              });
+              if (canRemove) {
+                g.setAttribute('role', 'button');
+                g.setAttribute('tabindex', '0');
+                g.setAttribute('aria-label', `${it.kind === 'x' ? 'x' : it.val} — ${t.removePiece}`);
+                const removeHandler = ev => {
+                  ev.stopPropagation();
+                  removePieceFromSide(side, it.kind, it.val);
+                };
+                g.addEventListener('click', removeHandler);
+                g.addEventListener('keydown', ev => {
+                  if (ev.key === 'Enter' || ev.key === ' ') {
+                    ev.preventDefault();
+                    removeHandler(ev);
+                  }
+                });
+              }
               if (it.kind === 'x') {
                 g.append(makeSvg('rect', { x: 0, y: 0, width: it.w, height: it.h, rx: 4, fill: 'url(#woodBlock)', stroke: '#8c6e46', 'stroke-width': 1.1 }));
                 const txt = makeSvg('text', { x: it.w / 2, y: it.h / 2 + 5, 'text-anchor': 'middle', 'font-family': 'Georgia, "Times New Roman", serif', 'font-style': 'italic', 'font-weight': 700, 'font-size': 16, fill: '#2a2620' });
@@ -606,6 +635,7 @@
     app.history = [];
     app.hideX = true;
     app.suggested = null;
+    app.dividePreview = 0;
     app.solvedBannerShown = false;
     app.targetPan = lvl.ln > lvl.rn ? 'right' : 'left';
     app.wasBalanced = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
@@ -617,16 +647,58 @@
 
   function enterSandbox(customState) {
     app.mode = 'sandbox';
-    app.board = customState
-      ? { lx: customState.lx, ln: customState.ln, rx: customState.rx, rn: customState.rn, x: customState.x }
-      : { lx: 2, ln: 3, rx: 0, rn: 11, x: 4 };
+    if (customState) {
+      app.board = { lx: customState.lx, ln: customState.ln, rx: customState.rx, rn: customState.rn, x: customState.x };
+      app.sandboxPhase = 'solve';
+      app.sandboxInitial = { ...app.board };
+      app.hideX = true;
+      setStatus('solveHintSandbox');
+    } else {
+      app.board = { lx: 0, ln: 0, rx: 0, rn: 0, x: 4 };
+      app.sandboxPhase = 'build';
+      app.sandboxInitial = null;
+      app.hideX = false;
+      app.targetPan = 'left';
+      setStatus('buildHint');
+    }
     app.history = [];
     app.suggested = null;
+    app.dividePreview = 0;
     app.solvedBannerShown = false;
     app.wasBalanced = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
-    setStatus('buildHint');
     setTargetTilt(0);
     render();
+  }
+
+  function toggleSandboxPhase() {
+    if (app.mode !== 'sandbox') return;
+    if (app.sandboxPhase === 'build') {
+      const totals = computeTotals(app.board, app.board.x);
+      const hasUniqueX = (app.board.lx > 0 || app.board.rx > 0) && app.board.lx !== app.board.rx;
+      if (totals.left !== totals.right || !hasUniqueX || totals.left === 0) {
+        playGentleError();
+        setStatus('needBalanceToSolve', null, 'error');
+        return;
+      }
+      app.sandboxInitial = { ...app.board };
+      app.sandboxPhase = 'solve';
+      app.hideX = true;
+      app.history = [];
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      playWoodTock();
+      setStatus('solveHintSandbox');
+      render();
+    } else {
+      app.sandboxPhase = 'build';
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      playWoodTock();
+      setStatus('buildHint');
+      render();
+    }
   }
 
   function pushUndo() {
@@ -639,9 +711,15 @@
     const nowBalanced = totals.left === totals.right;
     const isLevelMode = app.mode === 'levels';
     const lvl = currentLevel();
-    const solved = isLevelMode ? solveState(app.board, lvl.kind) : solveState(app.board, 'solve');
+    const solved = isLevelMode
+      ? solveState(app.board, lvl.kind)
+      : (app.sandboxPhase === 'solve' && solveState(app.board, 'solve'));
 
     setTargetTilt(impulse);
+
+    if (!solved) {
+      app.solvedBannerShown = false;
+    }
 
     if (solved && !app.solvedBannerShown) {
       app.solvedBannerShown = true;
@@ -651,7 +729,8 @@
       }
       playBrassResonance();
       triggerBalancePulse();
-      setStatus('solvedLabel', null, 'solved');
+      const isFinalLevel = isLevelMode && app.levelIndex === LEVELS.length - 1;
+      setStatus(isFinalLevel ? 'allSolved' : 'solvedLabel', null, 'solved');
     } else if (nowBalanced && !prevBalanced) {
       playBrassResonance();
       triggerBalancePulse();
@@ -731,6 +810,7 @@
     const prevBal = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
     app.board = res.state;
     app.suggested = null;
+    app.dividePreview = 0;
 
     if (op === 'div') {
       playBrassDivide(val);
@@ -750,6 +830,7 @@
     if (!app.history.length) return;
     app.board = app.history.pop();
     app.suggested = null;
+    app.dividePreview = 0;
     app.solvedBannerShown = false;
     playWoodTock();
     setStatus('didUndo');
@@ -759,11 +840,31 @@
 
   function handleReset() {
     if (app.mode === 'levels') {
-      loadLevel(app.levelIndex);
+      const lvl = currentLevel();
+      const same = app.board.lx === lvl.lx && app.board.ln === lvl.ln && app.board.rx === lvl.rx && app.board.rn === lvl.rn;
+      if (!same) pushUndo();
+      app.board = { lx: lvl.lx, ln: lvl.ln, rx: lvl.rx, rn: lvl.rn, x: lvl.x };
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      app.targetPan = lvl.ln > lvl.rn ? 'right' : 'left';
+      setStatus('didReset');
+      setTargetTilt(0);
+      render();
+    } else if (app.sandboxPhase === 'solve' && app.sandboxInitial) {
+      pushUndo();
+      app.board = { ...app.sandboxInitial };
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      setStatus('didReset');
+      setTargetTilt(0);
+      render();
     } else {
       pushUndo();
       app.board = { lx: 0, ln: 0, rx: 0, rn: 0, x: app.board.x };
       app.suggested = null;
+      app.dividePreview = 0;
       app.solvedBannerShown = false;
       setStatus('didReset');
       setTargetTilt(0);
@@ -773,6 +874,10 @@
   }
 
   function handleHint() {
+    if (app.mode === 'sandbox' && app.sandboxPhase === 'build') {
+      setStatus('buildHint', null, 'hint');
+      return;
+    }
     const kind = app.mode === 'levels' ? currentLevel().kind : 'solve';
     const hint = suggestHint(app.board, kind);
     if (!hint) {
@@ -797,7 +902,20 @@
   }
 
   function handleShare() {
-    const hash = app.mode === 'levels' ? buildLevelHash(app.levelIndex) : buildPuzzleHash(app.board);
+    const t = tDict();
+    let hash;
+    if (app.mode === 'levels') {
+      hash = buildLevelHash(app.levelIndex);
+    } else {
+      const shareBoard = (app.sandboxPhase === 'solve' && app.sandboxInitial) ? app.sandboxInitial : app.board;
+      hash = buildPuzzleHash(shareBoard);
+      if (!parsePuzzleHash(hash)) {
+        playGentleError();
+        setStatus('shareInvalid', null, 'error');
+        showToast(t.shareInvalid);
+        return;
+      }
+    }
     let url;
     if (location.protocol === 'file:') {
       url = 'https://peterkuo.github.io/balance-beam/' + hash;
@@ -809,7 +927,6 @@
       u.hash = hash;
       url = u.toString();
     }
-    const t = tDict();
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(url).then(
         () => showToast(t.copied),
@@ -835,11 +952,15 @@
   function render() {
     const t = tDict();
     const isLevels = app.mode === 'levels';
+    const isSandboxBuild = !isLevels && app.sandboxPhase === 'build';
+    const isSandboxSolve = !isLevels && app.sandboxPhase === 'solve';
     const lvl = currentLevel();
     const isBalanceIntro = isLevels && lvl.kind === 'balance';
     const eq = formatEquation(app.board, app.board.x);
     const balanced = eq.diff === 0;
-    const isSolved = isLevels ? solveState(app.board, lvl.kind) : solveState(app.board, 'solve');
+    const isSolved = isLevels
+      ? solveState(app.board, lvl.kind)
+      : (isSandboxSolve && solveState(app.board, 'solve'));
 
     // Mode tabs & meta bars
     el('modeChallenges').setAttribute('aria-selected', String(isLevels));
@@ -852,9 +973,15 @@
     el('prevLevel').disabled = app.levelIndex <= 0;
     el('nextLevel').disabled = app.levelIndex >= LEVELS.length - 1;
 
-    el('xValueDisplay').textContent = String(app.board.x);
+    el('xValueDisplay').textContent = app.hideX ? '?' : String(app.board.x);
+    el('xDec').disabled = app.hideX || isSandboxSolve;
+    el('xInc').disabled = app.hideX || isSandboxSolve;
     el('toggleXVis').textContent = app.hideX ? t.showX : t.hideX;
     el('toggleXVis').setAttribute('aria-pressed', String(!app.hideX));
+
+    const phaseBtn = el('sandboxPhaseBtn');
+    phaseBtn.textContent = isSandboxBuild ? t.startSolve : t.editPuzzle;
+    phaseBtn.classList.toggle('is-primary-chip', isSandboxBuild);
 
     // Equation readout
     el('eqLeft').textContent = eq.leftText;
@@ -875,11 +1002,27 @@
     el('zeroDot').setAttribute('fill', balanced ? '#2f5e48' : '#8b6626');
     el('zeroHalo').setAttribute('opacity', balanced ? '0.18' : '0');
 
+    // Active pan SVG highlight when placing weights
+    const showPanHighlight = isBalanceIntro || isSandboxBuild;
+    el('leftPanGroup').classList.toggle('is-active-pan', showPanHighlight && (app.targetPan === 'left' || app.targetPan === 'both'));
+    el('rightPanGroup').classList.toggle('is-active-pan', showPanHighlight && (app.targetPan === 'right' || app.targetPan === 'both'));
+
     // Controls visibility
-    el('placeControls').hidden = !(isBalanceIntro || !isLevels);
+    el('placeControls').hidden = !(isBalanceIntro || isSandboxBuild);
     el('addX').hidden = isBalanceIntro;
     el('targetBoth').hidden = isBalanceIntro;
-    el('axiomControls').hidden = isBalanceIntro;
+    el('axiomControls').hidden = isBalanceIntro || isSandboxBuild;
+
+    // Dynamic division button for coefficients 5..8
+    const coef = Math.max(app.board.lx, app.board.rx);
+    const divDyn = el('divDynamic');
+    if (coef >= 5 && coef <= 8) {
+      divDyn.hidden = false;
+      divDyn.dataset.val = String(coef);
+      divDyn.textContent = '÷' + coef;
+    } else {
+      divDyn.hidden = true;
+    }
 
     for (const [id, pan] of [['targetLeft', 'left'], ['targetRight', 'right'], ['targetBoth', 'both']]) {
       el(id).setAttribute('aria-pressed', String(app.targetPan === pan));
@@ -899,23 +1042,24 @@
         const hit = el('sub' + app.suggested.val);
         if (hit) hit.classList.add('is-suggested');
       } else if (app.suggested.op === 'div') {
-        const hit = el('div' + app.suggested.val);
+        const hit = el('div' + app.suggested.val) || (!divDyn.hidden && Number(divDyn.dataset.val) === app.suggested.val ? divDyn : null);
         if (hit) hit.classList.add('is-suggested');
       }
     }
 
     // Subtle visual muting for non-applicable both-sides axiom ops (kept clickable for learning!)
     for (const btn of document.querySelectorAll('.op-btn')) {
+      if (btn.hidden) continue;
       const op = btn.dataset.op;
       const val = Number(btn.dataset.val);
       const valid = applyBothSidesOp(app.board, op, val).ok;
       btn.classList.toggle('is-muted', !valid);
     }
 
-    // Render SVG pan weights (show equal dashed groups when hinting ÷d)
-    const divGroups = (app.suggested?.op === 'div' && canDivideEqually(app.board, app.suggested.val))
-      ? app.suggested.val
-      : app.dividePreview;
+    // Render SVG pan weights (show equal dashed groups when hinting or hovering ÷d)
+    const activePreview = app.dividePreview > 1 && canDivideEqually(app.board, app.dividePreview) ? app.dividePreview : 0;
+    const divGroups = activePreview
+      || ((app.suggested?.op === 'div' && canDivideEqually(app.board, app.suggested.val)) ? app.suggested.val : 0);
     renderPanItems('leftItems', 'left', app.board.lx, app.board.ln, divGroups);
     renderPanItems('rightItems', 'right', app.board.rx, app.board.rn, divGroups);
 
@@ -933,10 +1077,13 @@
       el('statusLine').className = 'status-line';
     }
 
-    // Undo / Next CTA
+    // Undo / Next CTA (separate row so util-row never jumps)
     el('undoBtn').disabled = app.history.length === 0;
-    const showNext = isLevels && isSolved && app.levelIndex < LEVELS.length - 1;
-    el('nextCta').hidden = !showNext;
+    const showNext = isLevels && isSolved;
+    el('ctaRow').hidden = !showNext;
+    if (showNext) {
+      el('nextCta').textContent = app.levelIndex < LEVELS.length - 1 ? t.nextLevel : t.trySandbox;
+    }
   }
 
   function renderLevelsDialog() {
@@ -1001,26 +1148,30 @@
 
   el('modeChallenges').onclick = () => loadLevel(app.levelIndex);
   el('modeSandbox').onclick = () => enterSandbox();
+  el('sandboxPhaseBtn').onclick = toggleSandboxPhase;
   el('prevLevel').onclick = () => loadLevel(app.levelIndex - 1);
   el('nextLevel').onclick = () => loadLevel(app.levelIndex + 1);
-  el('nextCta').onclick = () => loadLevel(app.levelIndex + 1);
+  el('nextCta').onclick = () => {
+    if (app.levelIndex < LEVELS.length - 1) loadLevel(app.levelIndex + 1);
+    else enterSandbox();
+  };
 
   el('targetLeft').onclick = () => { app.targetPan = 'left'; render(); };
   el('targetRight').onclick = () => { app.targetPan = 'right'; render(); };
   el('targetBoth').onclick = () => { app.targetPan = 'both'; render(); };
 
-  // Clicking empty pan area selects that pan as target (in Balance Intro / Sandbox)
+  // Clicking empty pan area selects that pan as target (in Balance Intro / Sandbox Build)
   for (const [id, side] of [['leftPanGroup', 'left'], ['rightPanGroup', 'right']]) {
     const pan = el(id);
     pan.addEventListener('click', () => {
-      if (app.mode === 'sandbox' || (app.mode === 'levels' && currentLevel().kind === 'balance')) {
+      if ((app.mode === 'sandbox' && app.sandboxPhase === 'build') || (app.mode === 'levels' && currentLevel().kind === 'balance')) {
         app.targetPan = side;
         render();
       }
     });
     pan.addEventListener('keydown', ev => {
       if (ev.key === 'Enter' || ev.key === ' ') {
-        if (app.mode === 'sandbox' || (app.mode === 'levels' && currentLevel().kind === 'balance')) {
+        if ((app.mode === 'sandbox' && app.sandboxPhase === 'build') || (app.mode === 'levels' && currentLevel().kind === 'balance')) {
           ev.preventDefault();
           app.targetPan = side;
           render();
@@ -1036,17 +1187,41 @@
 
   for (const [id, op, val] of [
     ['sub1', 'sub', 1], ['sub2', 'sub', 2], ['sub5', 'sub', 5],
-    ['subX', 'subX', 1], ['div2', 'div', 2], ['div3', 'div', 3], ['div4', 'div', 4]
+    ['subX', 'subX', 1]
   ]) {
     el(id).onclick = () => handleAxiom(op, val);
   }
 
+  for (const id of ['div2', 'div3', 'div4', 'divDynamic']) {
+    const btn = el(id);
+    btn.onclick = () => handleAxiom('div', Number(btn.dataset.val));
+    const showPreview = () => {
+      const d = Number(btn.dataset.val);
+      if (canDivideEqually(app.board, d)) {
+        app.dividePreview = d;
+        render();
+      }
+    };
+    const clearPreview = () => {
+      if (app.dividePreview !== 0) {
+        app.dividePreview = 0;
+        render();
+      }
+    };
+    btn.addEventListener('pointerenter', showPreview);
+    btn.addEventListener('focus', showPreview);
+    btn.addEventListener('pointerleave', clearPreview);
+    btn.addEventListener('blur', clearPreview);
+  }
+
   el('xDec').onclick = () => {
+    if (app.hideX || (app.mode === 'sandbox' && app.sandboxPhase === 'solve')) return;
     app.board.x = Math.max(1, app.board.x - 1);
     setTargetTilt(0);
     render();
   };
   el('xInc').onclick = () => {
+    if (app.hideX || (app.mode === 'sandbox' && app.sandboxPhase === 'solve')) return;
     app.board.x = Math.min(20, app.board.x + 1);
     setTargetTilt(0);
     render();
@@ -1076,7 +1251,7 @@
     else suspendAudio();
   };
 
-  // Keyboard shortcuts (`?` opens Help, `Escape` closes dialogs naturally, `z` undo)
+  // Keyboard shortcuts (`?` opens Help, `Escape` closes dialogs naturally, `z` undo, arrows switch levels)
   document.addEventListener('keydown', ev => {
     if (ev.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ev.target.tagName)) return;
     if (ev.key === '?' && !el('helpDialog').open) {
@@ -1085,6 +1260,14 @@
     } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !ev.shiftKey) {
       ev.preventDefault();
       handleUndo();
+    } else if (app.mode === 'levels' && !el('helpDialog').open && !el('levelsDialog').open && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      if (ev.key === 'ArrowLeft' && app.levelIndex > 0) {
+        ev.preventDefault();
+        loadLevel(app.levelIndex - 1);
+      } else if (ev.key === 'ArrowRight' && app.levelIndex < LEVELS.length - 1) {
+        ev.preventDefault();
+        loadLevel(app.levelIndex + 1);
+      }
     }
   });
 
