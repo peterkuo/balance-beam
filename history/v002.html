@@ -1,0 +1,4518 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="description" content="Brass Balance — a tactile offline brass-and-wood balance scale that builds algebraic equality intuition for learners aged 7–12.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Brass Balance">
+  <meta property="og:description" content="Explore equations with a physical brass-and-wood balance scale. Subtract or divide both sides equally and hear the brass chime at balance.">
+  <title>Brass Balance</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f4f1ea;
+  --surface: #fbf9f4;
+  --ink: #2a2620;
+  --ink-soft: #635b4f;
+  --accent: #8c6a2d;
+  --accent-deep: #6b4e1c;
+  --wood: #9e754c;
+  --balanced: #2f5e48;
+  --balanced-soft: #e6efe9;
+  --tilt: #945d2a;
+  --tilt-soft: #f5ece0;
+  --line: #ddd6c7;
+  --chip-bg: #ebe5d9;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 5svh, 56px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 20px; }
+}
+@media (min-width: 760px) {
+  :root { --top-gap: clamp(18px, 3svh, 30px); }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+}
+
+main {
+  width: min(100%, 54rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.6vh, 16px);
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: clamp(1.08rem, 2.5vw, 1.32rem);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.ver-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.beta-tag { font-weight: 600; color: var(--accent-deep); }
+.author-tag { color: #706759; }
+
+.top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--chip-bg);
+  color: var(--ink);
+  padding: 6px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease, opacity 140ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+  filter: brightness(0.94);
+}
+
+button:disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--balanced);
+  outline-offset: 2px;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.help-btn {
+  font-weight: 650;
+  font-size: 1.05rem;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: 11rem;
+  white-space: nowrap;
+  font-size: 0.92rem;
+  padding: 6px 10px;
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+/* Mode & Level Bar */
+.mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--chip-bg);
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+
+.segmented button {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  background: transparent;
+  border: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.segmented button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(42, 38, 32, 0.08);
+}
+
+.level-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-arrow {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.level-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border-color: var(--line);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.level-stage {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.sandbox-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sandbox-meta[hidden] { display: none; }
+
+.x-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 2px 6px;
+}
+
+.x-label {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  padding-inline-start: 4px;
+}
+
+.x-val {
+  min-width: 1.8ch;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-step {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.15rem;
+  background: var(--chip-bg);
+  border-radius: 8px;
+}
+
+.toggle-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.toggle-chip[aria-pressed="true"] {
+  background: #ede4d2;
+  border-color: var(--accent);
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+
+.toggle-chip.is-primary-chip {
+  background: var(--balanced);
+  border-color: #214635;
+  color: #fbf9f4;
+  font-weight: 650;
+}
+
+/* Main Stage Card */
+.stage-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(12px, 2vw, 22px) clamp(10px, 2vw, 20px) clamp(10px, 1.8vw, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 2px 10px rgba(42, 38, 32, 0.04);
+}
+
+.equation-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding-inline: 6px;
+}
+
+.equation {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45ch;
+  font-size: clamp(1.5rem, 4.6vw, 2.35rem);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.eq-side { min-width: 2.2ch; text-align: center; }
+
+.eq-op {
+  display: inline-block;
+  min-width: 1.25ch;
+  text-align: center;
+  color: var(--tilt);
+}
+
+.eq-op.is-balanced { color: var(--balanced); }
+
+.equation.is-solved .eq-side,
+.equation.is-solved .eq-op {
+  color: var(--balanced);
+}
+
+.balance-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--tilt-soft);
+  color: var(--tilt);
+  white-space: nowrap;
+}
+
+.balance-badge.is-balanced {
+  background: var(--balanced-soft);
+  color: var(--balanced);
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.scale-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.scale-svg {
+  width: 100%;
+  height: auto;
+  max-height: clamp(210px, 39vh, 330px);
+  display: block;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pan-hit { cursor: pointer; }
+.piece-node { cursor: pointer; }
+.piece-node:hover { filter: brightness(1.06); }
+.is-active-pan .pan-rim {
+  stroke: #2f5e48;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 5px rgba(47, 94, 72, 0.42));
+}
+
+.piece-ghost {
+  pointer-events: none;
+  transition: transform 360ms cubic-bezier(0.22, 0.8, 0.36, 1), opacity 360ms ease;
+}
+
+.status-line {
+  margin: 0;
+  min-height: 1.65em;
+  padding: 2px 6px 0;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-line.is-error { color: #8c3f2b; font-weight: 600; }
+.status-line.is-solved { color: var(--balanced); font-weight: 650; }
+.status-line.is-hint { color: var(--accent-deep); font-weight: 600; }
+
+/* Control Dock */
+.dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.control-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-block[hidden] { display: none; }
+
+.dock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.dock-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  min-width: 4.5rem;
+}
+
+.target-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-btn {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  background: var(--chip-bg);
+  border-color: var(--line);
+}
+
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent-deep);
+  color: #fffdf8;
+  font-weight: 600;
+}
+
+.weights-row,
+.axiom-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 1;
+}
+
+.axiom-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 1;
+}
+
+.axiom-groups .axiom-grid:first-child { flex: 4 1 224px; }
+.axiom-groups .axiom-grid:last-child { flex: 3 1 168px; }
+
+.weight-btn,
+.op-btn {
+  flex: 1 1 56px;
+  min-width: 52px;
+  min-height: 48px;
+  font-size: 1.08rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid #c9bc9d;
+  background: linear-gradient(180deg, #f3e8cf 0%, #e4cfa3 100%);
+  color: #3d2e14;
+}
+
+.weight-btn.is-wood,
+.op-btn.is-wood-op {
+  background: linear-gradient(180deg, #f3e4cd 0%, #dec49c 100%);
+  border-color: #bfa177;
+  color: #2f2416;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+}
+
+.op-btn.is-div-op {
+  background: var(--balanced-soft);
+  border-color: #b4cbbe;
+  color: #214635;
+}
+.op-btn[hidden] { display: none; }
+
+.op-btn.is-muted {
+  opacity: 0.52;
+  background: var(--chip-bg);
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+.op-btn.is-suggested,
+.weight-btn.is-suggested {
+  box-shadow: 0 0 0 3px var(--balanced);
+}
+
+.util-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+}
+
+.util-btn {
+  width: 100%;
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+  font-weight: 550;
+}
+
+.cta-row {
+  display: flex;
+}
+.cta-row[hidden] { display: none; }
+
+.cta-btn {
+  width: 100%;
+  min-height: 46px;
+  background: var(--balanced);
+  border: 1px solid #214635;
+  color: #fbf9f4;
+  font-size: 0.96rem;
+  font-weight: 650;
+}
+
+/* Subtle Toast & Error Bar (Top Layer compatible) */
+.toast {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  inset-block-end: max(20px, env(safe-area-inset-bottom));
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  background: #2a2620;
+  color: #fbf9f4;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 550;
+  box-shadow: 0 4px 18px rgba(42, 38, 32, 0.24);
+  z-index: 40;
+  pointer-events: none;
+  max-width: min(92vw, 28rem);
+  text-align: center;
+}
+html[dir="rtl"] .toast { transform: translateX(50%); }
+.toast[hidden] { display: none; }
+
+.error-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #f9ebe6;
+  border: 1px solid #d4a699;
+  border-radius: 12px;
+  color: #6d2a18;
+  font-size: 0.9rem;
+}
+.error-bar[hidden] { display: none; }
+
+/* Dialogs */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 18px 20px 22px;
+}
+
+dialog::backdrop { background: rgba(42, 38, 32, 0.36); }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+h2 { margin: 0; font-size: 1.18rem; }
+h3 { margin: 1rem 0 0.25rem; font-size: 0.98rem; }
+p { margin: 0.35rem 0 0.6rem; }
+
+.help-body p { font-size: 0.94rem; line-height: 1.55; }
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.pref-row label { font-weight: 600; font-size: 0.94rem; }
+.pref-row input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--balanced);
+  cursor: pointer;
+}
+
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.lvl-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 62px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.lvl-card.is-current {
+  border-color: var(--accent);
+  background: #efe6d4;
+}
+
+.lvl-card.is-solved {
+  border-color: #93b5a2;
+  background: var(--balanced-soft);
+}
+
+.lvl-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.lvl-card-eq {
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.lvl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--balanced);
+}
+
+#update[hidden] { display: none; }
+#update {
+  display: block;
+  width: 100%;
+  margin-top: 0.85rem;
+  padding: 10px 14px;
+  border-color: var(--line);
+  background: var(--chip-bg);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  background: var(--chip-bg);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--chip-bg);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#pastVersions a:active { opacity: 0.72; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--balanced);
+}
+
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
+
+@media (max-width: 520px) {
+  .level-stage { display: none; }
+  .dock-label { min-width: 100%; }
+  .scale-svg { max-height: 245px; }
+  .topbar { gap: 6px 8px; }
+  #language { max-width: 8.8rem; }
+  .segmented button { padding: 6px 9px; font-size: 0.85rem; }
+  .level-pill { padding: 6px 9px; font-size: 0.86rem; }
+  .status-line { min-height: 2.9em; display: flex; align-items: center; justify-content: center; }
+  .mode-bar { gap: 6px; }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .scale-svg { max-height: 175px; }
+  .stage-card { padding: 8px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle">Brass Balance</strong>
+        <span class="ver-meta" dir="ltr">
+          <small id="version">v001</small>
+          <small class="beta-tag">· Beta</small>
+          <small class="author-tag">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="shareBtn" type="button" class="icon-btn" aria-label="Share link" title="Share link">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="m7 8 5-5 5 5"></path>
+            <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path>
+          </svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="mode-bar" aria-label="Mode and level">
+      <div class="segmented" role="tablist">
+        <button id="modeChallenges" type="button" role="tab" aria-selected="true" data-text="modeChallenges">Challenges</button>
+        <button id="modeSandbox" type="button" role="tab" aria-selected="false" data-text="modeSandbox">Sandbox</button>
+      </div>
+
+      <div id="levelNav" class="level-nav" dir="ltr">
+        <button id="prevLevel" type="button" class="nav-arrow" aria-label="Previous">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+        </button>
+        <button id="openLevels" type="button" class="level-pill" aria-haspopup="dialog">
+          <span id="levelNum">01 / 14</span>
+          <span id="levelStage" class="level-stage"></span>
+        </button>
+        <button id="nextLevel" type="button" class="nav-arrow" aria-label="Next">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </button>
+      </div>
+
+      <div id="sandboxMeta" class="sandbox-meta" hidden>
+        <label class="x-stepper" dir="ltr">
+          <span class="x-label">x =</span>
+          <button id="xDec" type="button" class="mini-step" aria-label="Decrease x">−</button>
+          <span id="xValueDisplay" class="x-val">4</span>
+          <button id="xInc" type="button" class="mini-step" aria-label="Increase x">+</button>
+        </label>
+        <button id="toggleXVis" type="button" class="toggle-chip" aria-pressed="false" data-text="hideX">Hide x</button>
+        <button id="sandboxPhaseBtn" type="button" class="toggle-chip is-primary-chip" data-text="startSolve">Start solving</button>
+      </div>
+    </section>
+
+    <section class="stage-card" aria-live="off">
+      <div class="equation-row">
+        <div id="equation" class="equation" dir="ltr">
+          <span id="eqLeft" class="eq-side">2x + 3</span>
+          <span id="eqOp" class="eq-op is-balanced">=</span>
+          <span id="eqRight" class="eq-side">11</span>
+        </div>
+        <div id="balanceBadge" class="balance-badge is-balanced" role="status">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span id="balanceText">Balanced</span>
+        </div>
+      </div>
+
+      <div class="scale-wrap">
+        <svg id="scaleSvg" class="scale-svg" viewBox="0 0 760 326" role="img" aria-label="Brass balance scale" dir="ltr">
+          <defs>
+            <radialGradient id="studioGlow" cx="50%" cy="44%" r="48%">
+              <stop offset="0%" stop-color="#fffdf8" stop-opacity="0.9"></stop>
+              <stop offset="100%" stop-color="#f4f1ea" stop-opacity="0"></stop>
+            </radialGradient>
+            <linearGradient id="brassBar" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e5c57f"></stop>
+              <stop offset="48%" stop-color="#b88b3a"></stop>
+              <stop offset="100%" stop-color="#7c5a21"></stop>
+            </linearGradient>
+            <linearGradient id="brassColumn" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b6626"></stop>
+              <stop offset="32%" stop-color="#e4c278"></stop>
+              <stop offset="68%" stop-color="#b58735"></stop>
+              <stop offset="100%" stop-color="#6e4f1c"></stop>
+            </linearGradient>
+            <linearGradient id="brassPan" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e8ca86"></stop>
+              <stop offset="55%" stop-color="#b58837"></stop>
+              <stop offset="100%" stop-color="#72521d"></stop>
+            </linearGradient>
+            <linearGradient id="brassWeight" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9c752f"></stop>
+              <stop offset="28%" stop-color="#edd18e"></stop>
+              <stop offset="72%" stop-color="#bf913d"></stop>
+              <stop offset="100%" stop-color="#7c5b22"></stop>
+            </linearGradient>
+            <linearGradient id="walnutBase" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#99734f"></stop>
+              <stop offset="50%" stop-color="#7b5a3b"></stop>
+              <stop offset="100%" stop-color="#583f28"></stop>
+            </linearGradient>
+            <linearGradient id="woodBlock" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f0dcc0"></stop>
+              <stop offset="100%" stop-color="#d5b68b"></stop>
+            </linearGradient>
+          </defs>
+
+          <rect x="0" y="0" width="760" height="326" fill="url(#studioGlow)"></rect>
+
+          <!-- Soft grounded shadow -->
+          <ellipse cx="380" cy="302" rx="188" ry="12" fill="#2a2620" opacity="0.10"></ellipse>
+
+          <!-- Walnut pedestal base -->
+          <rect x="228" y="274" width="304" height="24" rx="5" fill="url(#walnutBase)" stroke="#4c3622" stroke-width="1"></rect>
+          <rect x="238" y="277" width="284" height="2" rx="1" fill="#c7a077" opacity="0.38"></rect>
+          <rect x="268" y="264" width="224" height="11" rx="3" fill="url(#brassBar)" stroke="#6e4f1c" stroke-width="0.9"></rect>
+
+          <!-- Engraved zero-gauge dial plate mounted behind fulcrum -->
+          <g id="dialGroup">
+            <path d="M 326 116 A 58 58 0 0 1 434 116 L 424 126 A 45 45 0 0 0 336 126 Z" fill="#fbf9f4" stroke="#b58d46" stroke-width="1.3"></path>
+            <g id="dialTicks" stroke="#7d6e58" stroke-width="1.2" stroke-linecap="round"></g>
+            <circle id="zeroHalo" cx="380" cy="70" r="10" fill="#2f5e48" opacity="0"></circle>
+            <circle id="zeroDot" cx="380" cy="70" r="3.4" fill="#8b6626"></circle>
+            <text x="380" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#635b4f" style="font-variant-numeric:tabular-nums">0</text>
+          </g>
+
+          <!-- Equilibrium pointer needle (rotates with beam) -->
+          <g id="needleGroup" transform="rotate(0 380 128)">
+            <path d="M 380 65 L 383.5 128 L 376.5 128 Z" fill="url(#brassColumn)" stroke="#6b4e1c" stroke-width="0.6"></path>
+            <circle cx="380" cy="128" r="3.5" fill="#2a2620"></circle>
+          </g>
+
+          <!-- Central turned brass pillar -->
+          <path d="M 372 130 L 388 130 L 392 246 L 406 264 L 354 264 L 368 246 Z" fill="url(#brassColumn)" stroke="#6b4e1c" stroke-width="0.9"></path>
+          <rect x="364" y="232" width="32" height="6" rx="3" fill="url(#brassBar)" stroke="#6e4f1c" stroke-width="0.7"></rect>
+          <rect x="367" y="156" width="26" height="5" rx="2.5" fill="url(#brassBar)" stroke="#6e4f1c" stroke-width="0.7"></rect>
+
+          <!-- Rotating brass crossbeam -->
+          <g id="beamGroup" transform="rotate(0 380 128)">
+            <path d="M 134 128 L 148 122 L 380 119 L 612 122 L 626 128 L 612 134 L 380 137 L 148 134 Z" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="1"></path>
+            <g stroke="#6b4e1c" stroke-opacity="0.35" stroke-width="1">
+              <line x1="210" y1="124" x2="210" y2="132"></line>
+              <line x1="265" y1="123" x2="265" y2="133"></line>
+              <line x1="320" y1="122" x2="320" y2="134"></line>
+              <line x1="440" y1="122" x2="440" y2="134"></line>
+              <line x1="495" y1="123" x2="495" y2="133"></line>
+              <line x1="550" y1="124" x2="550" y2="132"></line>
+            </g>
+            <!-- Hanging rings -->
+            <circle cx="148" cy="128" r="5" fill="#fbf9f4" stroke="#6b4e1c" stroke-width="2"></circle>
+            <circle cx="612" cy="128" r="5" fill="#fbf9f4" stroke="#6b4e1c" stroke-width="2"></circle>
+            <circle cx="128" cy="128" r="6" fill="url(#brassWeight)" stroke="#6b4e1c" stroke-width="0.8"></circle>
+            <circle cx="632" cy="128" r="6" fill="url(#brassWeight)" stroke="#6b4e1c" stroke-width="0.8"></circle>
+          </g>
+
+          <!-- Fulcrum pivot jewel -->
+          <circle cx="380" cy="128" r="11" fill="url(#brassBar)" stroke="#5c4217" stroke-width="1.2"></circle>
+          <circle cx="380" cy="128" r="4.5" fill="#fbf9f4" stroke="#5c4217" stroke-width="1"></circle>
+
+          <!-- Left parallel-linkage hanging pan -->
+          <g id="leftPanGroup" transform="translate(148 128)" role="button" tabindex="0" aria-label="Left weighing pan">
+            <line x1="0" y1="4" x2="-82" y2="108" stroke="#997331" stroke-width="1.9"></line>
+            <line x1="0" y1="4" x2="82" y2="108" stroke="#997331" stroke-width="1.9"></line>
+            <line x1="0" y1="4" x2="0" y2="108" stroke="#c39a4b" stroke-width="1" stroke-opacity="0.45"></line>
+            <g id="leftItems"></g>
+            <path d="M -92 108 Q 0 132 92 108 L 84 114 Q 0 138 -84 114 Z" fill="url(#brassPan)" stroke="#6b4e1c" stroke-width="0.9"></path>
+            <rect class="pan-rim" x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
+            <text id="leftPanTotal" x="0" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#635b4f" style="font-variant-numeric:tabular-nums"></text>
+            <rect x="-96" y="16" width="192" height="114" fill="transparent" class="pan-hit"></rect>
+          </g>
+
+          <!-- Right parallel-linkage hanging pan -->
+          <g id="rightPanGroup" transform="translate(612 128)" role="button" tabindex="0" aria-label="Right weighing pan">
+            <line x1="0" y1="4" x2="-82" y2="108" stroke="#997331" stroke-width="1.9"></line>
+            <line x1="0" y1="4" x2="82" y2="108" stroke="#997331" stroke-width="1.9"></line>
+            <line x1="0" y1="4" x2="0" y2="108" stroke="#c39a4b" stroke-width="1" stroke-opacity="0.45"></line>
+            <g id="rightItems"></g>
+            <path d="M -92 108 Q 0 132 92 108 L 84 114 Q 0 138 -84 114 Z" fill="url(#brassPan)" stroke="#6b4e1c" stroke-width="0.9"></path>
+            <rect class="pan-rim" x="-95" y="105" width="190" height="6" rx="3" fill="url(#brassBar)" stroke="#6b4e1c" stroke-width="0.9"></rect>
+            <text id="rightPanTotal" x="0" y="144" text-anchor="middle" font-size="13" font-weight="600" fill="#635b4f" style="font-variant-numeric:tabular-nums"></text>
+            <rect x="-96" y="16" width="192" height="114" fill="transparent" class="pan-hit"></rect>
+          </g>
+
+          <!-- Subtle celebration pulse ring at zero -->
+          <circle id="pulseRing" cx="380" cy="70" r="10" fill="none" stroke="#2f5e48" stroke-width="2" opacity="0"></circle>
+        </svg>
+      </div>
+
+      <p id="statusLine" class="status-line" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="dock" aria-label="Scale controls">
+      <!-- Balance Intro / Sandbox Pan Target + Weights -->
+      <div id="placeControls" class="control-block" hidden>
+        <div class="dock-row">
+          <span class="dock-label" data-text="placeLabel">Place on</span>
+          <div class="target-group" role="group">
+            <button id="targetLeft" type="button" class="chip-btn" aria-pressed="true" data-text="leftPan">Left</button>
+            <button id="targetRight" type="button" class="chip-btn" aria-pressed="false" data-text="rightPan">Right</button>
+            <button id="targetBoth" type="button" class="chip-btn" aria-pressed="false" data-text="bothPans">Both</button>
+          </div>
+        </div>
+        <div class="dock-row weights-row" dir="ltr">
+          <button id="addX" type="button" class="weight-btn is-wood" aria-label="x block">x</button>
+          <button id="add1" type="button" class="weight-btn" data-val="1">+1</button>
+          <button id="add2" type="button" class="weight-btn" data-val="2">+2</button>
+          <button id="add5" type="button" class="weight-btn" data-val="5">+5</button>
+          <button id="add10" type="button" class="weight-btn" data-val="10">+10</button>
+        </div>
+      </div>
+
+      <!-- Both-Sides Axiom Controls -->
+      <div id="axiomControls" class="control-block">
+        <div class="dock-row">
+          <span class="dock-label" data-text="bothSidesLabel">Both sides</span>
+          <div class="axiom-groups" dir="ltr">
+            <div class="axiom-grid">
+              <button id="sub1" type="button" class="op-btn" data-op="sub" data-val="1">−1</button>
+              <button id="sub2" type="button" class="op-btn" data-op="sub" data-val="2">−2</button>
+              <button id="sub5" type="button" class="op-btn" data-op="sub" data-val="5">−5</button>
+              <button id="subX" type="button" class="op-btn is-wood-op" data-op="subX" data-val="1">−x</button>
+            </div>
+            <div class="axiom-grid">
+              <button id="div2" type="button" class="op-btn is-div-op" data-op="div" data-val="2">÷2</button>
+              <button id="div3" type="button" class="op-btn is-div-op" data-op="div" data-val="3">÷3</button>
+              <button id="div4" type="button" class="op-btn is-div-op" data-op="div" data-val="4">÷4</button>
+              <button id="divDynamic" type="button" class="op-btn is-div-op" data-op="div" data-val="5" hidden>÷5</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Utility Row -->
+      <div class="util-row">
+        <button id="undoBtn" type="button" class="util-btn" disabled data-text="undo">Undo</button>
+        <button id="hintBtn" type="button" class="util-btn" data-text="hint">Hint</button>
+        <button id="resetBtn" type="button" class="util-btn" data-text="reset">Reset</button>
+      </div>
+
+      <div id="ctaRow" class="cta-row" hidden>
+        <button id="nextCta" type="button" class="cta-btn" data-text="nextLevel">Next</button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden></div>
+    <div id="errorBar" class="error-bar" role="alert" hidden>
+      <span data-text="errorFallback">Something went wrong. Reload to restore.</span>
+      <button id="reloadBtn" type="button" class="util-btn" data-text="reload">Reload</button>
+    </div>
+  </main>
+
+  <dialog id="levelsDialog" aria-labelledby="levelsTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="levelsTitle" data-text="allLevels">Levels</h2>
+      <button id="closeLevels" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <div id="levelsGrid" class="levels-grid"></div>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-body">
+      <p id="helpIntro"></p>
+      <p id="helpPlay"></p>
+      <p id="helpSandbox"></p>
+      <div class="pref-row">
+        <label for="soundToggle" data-text="sound">Sound</label>
+        <input id="soundToggle" type="checkbox" checked>
+      </div>
+      <p id="helpSound"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=balance-beam&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Brass Balance",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "share": "Share link",
+    "copied": "Link copied",
+    "copyFailed": "Copy failed",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "View more apps by TaiOne ↗",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "modeChallenges": "Challenges",
+    "modeSandbox": "Sandbox",
+    "bothSidesLabel": "Both sides",
+    "placeLabel": "Place on",
+    "leftPan": "Left",
+    "rightPan": "Right",
+    "bothPans": "Both",
+    "undo": "Undo",
+    "reset": "Reset",
+    "hint": "Hint",
+    "nextLevel": "Next",
+    "prevLevel": "Previous",
+    "allLevels": "Levels",
+    "sound": "Sound",
+    "balanced": "Balanced",
+    "leftHeavy": "Left heavier",
+    "rightHeavy": "Right heavier",
+    "solvedLabel": "Solved",
+    "mysteryX": "x block",
+    "customX": "Set x",
+    "showX": "Reveal x",
+    "hideX": "Hide x",
+    "buildHint": "Tap a weight to add it, or tap a piece on either pan to remove it.",
+    "introBalance": "Add weights to the lighter pan until the needle hits zero.",
+    "introSolve": "Keep it balanced: apply the same operation to both sides to isolate x.",
+    "errLeftLow": "Left pan only has {have} left.",
+    "errRightLow": "Right pan only has {have} left.",
+    "errLeftNoX": "No x block on the left pan.",
+    "errRightNoX": "No x block on the right pan.",
+    "errNotDiv": "{bad} cannot be split evenly into {div} equal groups.",
+    "errFull": "Pan reached its limit.",
+    "hintAdd": "Add {val} to the {side} pan.",
+    "hintSub": "Remove {val} from both sides.",
+    "hintSubX": "Remove 1 x from both sides.",
+    "hintDiv": "Split both sides into {val} equal groups (÷{val}).",
+    "didSub": "Removed {val} from both sides.",
+    "didSubX": "Removed 1 x from both sides.",
+    "didDiv": "Split both sides by {val}.",
+    "didAdd": "Added {val} to both sides.",
+    "didReset": "Scale reset.",
+    "didUndo": "Undid last step.",
+    "helpIntro": "The equal sign (=) means both pans hold the same weight. Do the same thing to both sides to keep the needle at zero.",
+    "helpPlay": "In **Challenges**, add weights in Stage 1, then apply **−1, −2, −5, −x, ÷2, ÷3, ÷4** to both sides to isolate one **x** block.",
+    "helpSandbox": "In **Sandbox**, pick **Left**, **Right**, or **Both**, adjust **Set x**, and build your own puzzle. Tap any piece on a pan to remove it. Use **Share** to copy a direct link for students.",
+    "helpSound": "Sound effects play a soft brass chime at balance. On phones, silent mode may mute audio. Toggle **Sound** in Help anytime.",
+    "stage1": "Balance",
+    "stage2": "Subtract",
+    "stage3": "Divide",
+    "stage4": "Two-step",
+    "errorFallback": "Something went wrong. Reload to restore.",
+    "reload": "Reload",
+    "panAriaLeft": "Left weighing pan",
+    "panAriaRight": "Right weighing pan",
+    "removePiece": "Tap to remove",
+    "scaleAria": "Brass balance scale showing {eq}",
+    "startSolve": "Start solving",
+    "editPuzzle": "Edit puzzle",
+    "trySandbox": "Try Sandbox",
+    "allSolved": "All 14 challenges complete!",
+    "shareInvalid": "Build a balanced equation with x before sharing.",
+    "needBalanceToSolve": "Balance both sides with at least one x before solving.",
+    "solveHintSandbox": "Apply the same operation to both sides to find x."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "黃銅天平代數",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "share": "分享連結",
+    "copied": "已複製連結",
+    "copyFailed": "複製失敗",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "modeChallenges": "關卡挑戰",
+    "modeSandbox": "自由出題",
+    "bothSidesLabel": "兩側同步",
+    "placeLabel": "放到",
+    "leftPan": "左盤",
+    "rightPan": "右盤",
+    "bothPans": "兩側",
+    "undo": "復原",
+    "reset": "重來",
+    "hint": "提示",
+    "nextLevel": "下一關",
+    "prevLevel": "上一關",
+    "allLevels": "關卡",
+    "sound": "音效",
+    "balanced": "已平衡",
+    "leftHeavy": "左盤較重",
+    "rightHeavy": "右盤較重",
+    "solvedLabel": "解出來了",
+    "mysteryX": "未知木塊 x",
+    "customX": "設定 x",
+    "showX": "顯示 x",
+    "hideX": "隱藏 x",
+    "buildHint": "點選砝碼放入秤盤，點盤上的砝碼或木塊可直接拿走。",
+    "introBalance": "在較輕的一盤放入砝碼，讓指針回到中央 0。",
+    "introSolve": "保持等號平衡：兩側同步做相同運算，找出單獨一塊 x。",
+    "errLeftLow": "左盤只剩 {have}，不夠拿走。",
+    "errRightLow": "右盤只剩 {have}，不夠拿走。",
+    "errLeftNoX": "左盤沒有未知木塊 x。",
+    "errRightNoX": "右盤沒有未知木塊 x。",
+    "errNotDiv": "{bad} 無法平均分成 {div} 份，先試著減掉數字砝碼。",
+    "errFull": "秤盤已放滿。",
+    "hintAdd": "在{side}放入 {val}。",
+    "hintSub": "兩側同時減去 {val}。",
+    "hintSubX": "兩側同時拿走 1 塊 x。",
+    "hintDiv": "兩側平均分成 {val} 份（÷{val}）。",
+    "didSub": "兩側同步減去 {val}。",
+    "didSubX": "兩側同步拿走 1 塊 x。",
+    "didDiv": "兩側同步平分成 {val} 份。",
+    "didAdd": "兩側同步加上 {val}。",
+    "didReset": "已重置天平。",
+    "didUndo": "已復原上一步。",
+    "helpIntro": "**等號（=）就是平衡**。只要對天平左右兩盤做相同的操作，指針就會穩穩回到中央的 **0**。",
+    "helpPlay": "在**關卡挑戰**中，第一階段放入砝碼學平衡；之後用 **−1、−2、−5、−x、÷2、÷3、÷4** 對兩側同步操作，直到只剩一塊 **x**。",
+    "helpSandbox": "在**自由出題**中，可選擇**左盤**、**右盤**或**兩側**，自行調整 **x** 的數值與砝碼；點盤上的物件即可移除，按**分享連結**可把題目直接傳給學生。",
+    "helpSound": "天平平衡瞬間會響起柔和的黃銅共鳴音。手機若開啟靜音模式可能無聲，可隨時在此切換**音效**。",
+    "stage1": "認識平衡",
+    "stage2": "兩側同減",
+    "stage3": "平分求解",
+    "stage4": "兩步代數",
+    "errorFallback": "發生未預期的錯誤，請重新載入以恢復。",
+    "reload": "重新載入",
+    "panAriaLeft": "左側秤盤",
+    "panAriaRight": "右側秤盤",
+    "removePiece": "點擊移除",
+    "scaleAria": "黃銅天平，目前算式 {eq}",
+    "startSolve": "開始解題",
+    "editPuzzle": "修改題目",
+    "trySandbox": "進入自由出題",
+    "allSolved": "全部 14 關挑戰完成！",
+    "shareInvalid": "請先擺出平衡且含未知數 x 的方程式再分享。",
+    "needBalanceToSolve": "請先讓兩側平衡並放入 x 再開始解題。",
+    "solveHintSandbox": "兩側同步加減或平分，算出 x 是多少。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "黄铜天平代数",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "share": "分享链接",
+    "copied": "已复制链接",
+    "copyFailed": "复制失败",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "modeChallenges": "关卡挑战",
+    "modeSandbox": "自由出题",
+    "bothSidesLabel": "两侧同步",
+    "placeLabel": "放到",
+    "leftPan": "左盘",
+    "rightPan": "右盘",
+    "bothPans": "两侧",
+    "undo": "撤销",
+    "reset": "重来",
+    "hint": "提示",
+    "nextLevel": "下一关",
+    "prevLevel": "上一关",
+    "allLevels": "关卡",
+    "sound": "音效",
+    "balanced": "已平衡",
+    "leftHeavy": "左盘较重",
+    "rightHeavy": "右盘较重",
+    "solvedLabel": "解出来了",
+    "mysteryX": "未知木块 x",
+    "customX": "设定 x",
+    "showX": "显示 x",
+    "hideX": "隐藏 x",
+    "buildHint": "点选砝码放入秤盘，点盘上的砝码或木块可直接拿走。",
+    "introBalance": "在较轻的一盘放入砝码，让指针回到中央 0。",
+    "introSolve": "保持等号平衡：两侧同步做相同运算，找出单独一块 x。",
+    "errLeftLow": "左盘只剩 {have}，不够拿走。",
+    "errRightLow": "右盘只剩 {have}，不够拿走。",
+    "errLeftNoX": "左盘没有未知木块 x。",
+    "errRightNoX": "右盘没有未知木块 x。",
+    "errNotDiv": "{bad} 无法平均分成 {div} 份，先试着减掉数字砝码。",
+    "errFull": "秤盘已放满。",
+    "hintAdd": "在{side}放入 {val}。",
+    "hintSub": "两侧同时减去 {val}。",
+    "hintSubX": "两侧同时拿走 1 块 x。",
+    "hintDiv": "两侧平均分成 {val} 份（÷{val}）。",
+    "didSub": "两侧同步减去 {val}。",
+    "didSubX": "两侧同步拿走 1 块 x。",
+    "didDiv": "两侧同步平分成 {val} 份。",
+    "didAdd": "两侧同步加上 {val}。",
+    "didReset": "已重置天平。",
+    "didUndo": "已撤销上一步。",
+    "helpIntro": "**等号（=）就是平衡**。只要对天平左右两盘做相同的操作，指针就会回到中央的 **0**。",
+    "helpPlay": "在**关卡挑战**中，第一阶段放入砝码学平衡；之后用 **−1、−2、−5、−x、÷2、÷3、÷4** 对两侧同步操作，直到只剩一块 **x**。",
+    "helpSandbox": "在**自由出题**中，可选择**左盘**、**右盘**或**两侧**，自由调整 **x** 的数值与砝码；点击盘上物件即可移除，点击**分享链接**可分享题目。",
+    "helpSound": "天平平衡瞬间会响起柔和的黄铜共鸣音。手机静音模式可能影响声音，可随时切换**音效**。",
+    "stage1": "认识平衡",
+    "stage2": "两侧同减",
+    "stage3": "平分求解",
+    "stage4": "两步代数",
+    "errorFallback": "发生意外错误，请重新加载恢复。",
+    "reload": "重新加载",
+    "panAriaLeft": "左侧秤盘",
+    "panAriaRight": "右侧秤盘",
+    "removePiece": "点击移除",
+    "scaleAria": "黄铜天平，当前算式 {eq}",
+    "startSolve": "开始解题",
+    "editPuzzle": "修改题目",
+    "trySandbox": "进入自由出题",
+    "allSolved": "全部 14 关挑战完成！",
+    "shareInvalid": "请先摆出平衡且含未知数 x 的方程再分享。",
+    "needBalanceToSolve": "请先让两侧平衡并放入 x 再开始解题。",
+    "solveHintSandbox": "两侧同步加减或平分，算出 x 是多少。"
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "真鍮てんびん代数",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "share": "リンクを共有",
+    "copied": "コピーしました",
+    "copyFailed": "コピー失敗",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "moreApps": "TaiOne のほかのアプリを見る ↗",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "modeChallenges": "ステージ",
+    "modeSandbox": "自由モード",
+    "bothSidesLabel": "両側同時",
+    "placeLabel": "置く皿",
+    "leftPan": "左皿",
+    "rightPan": "右皿",
+    "bothPans": "両方",
+    "undo": "戻す",
+    "reset": "やり直し",
+    "hint": "ヒント",
+    "nextLevel": "次へ",
+    "prevLevel": "前へ",
+    "allLevels": "一覧",
+    "sound": "効果音",
+    "balanced": "つり合い",
+    "leftHeavy": "左が重い",
+    "rightHeavy": "右が重い",
+    "solvedLabel": "クリア",
+    "mysteryX": "未知のブロック x",
+    "customX": "x の値",
+    "showX": "x を表示",
+    "hideX": "x を隠す",
+    "buildHint": "おもりを押して追加し、皿の上の部品を押すと外せます。",
+    "introBalance": "軽い皿におもりを乗せて、針を中央の 0 に合わせましょう。",
+    "introSolve": "つり合いを保ち、両側に同じ操作をして x を 1 個だけにしましょう。",
+    "errLeftLow": "左皿には {have} しかありません。",
+    "errRightLow": "右皿には {have} しかありません。",
+    "errLeftNoX": "左皿に x はありません。",
+    "errRightNoX": "右皿に x はありません。",
+    "errNotDiv": "{bad} は {div} 等分できません。",
+    "errFull": "皿がいっぱいです。",
+    "hintAdd": "{side}に {val} を乗せます。",
+    "hintSub": "両側から {val} を引きます。",
+    "hintSubX": "両側から x を 1 個外します。",
+    "hintDiv": "両側を {val} 等分します（÷{val}）。",
+    "didSub": "両側から {val} を引きました。",
+    "didSubX": "両側から x を 1 個外しました。",
+    "didDiv": "両側を {val} 等分しました。",
+    "didAdd": "両側に {val} を加えました。",
+    "didReset": "リセットしました。",
+    "didUndo": "1つ戻しました。",
+    "helpIntro": "**等号（=）はつり合い**。左右の皿に同じ操作をすると針は中央の **0** に戻ります。",
+    "helpPlay": "**ステージ**では最初におもりでつり合いを学び、次に **−1・−2・−5・−x・÷2・÷3・÷4** で **x** を求めます。",
+    "helpSandbox": "**自由モード**では自分で問題を作り、**リンクを共有**でそのまま渡せます。",
+    "helpSound": "つり合うと真鍮のやわらかな音が鳴ります。いつでも**効果音**を切り替えられます。",
+    "stage1": "つり合い",
+    "stage2": "ひき算",
+    "stage3": "等分",
+    "stage4": "2ステップ",
+    "errorFallback": "問題が発生しました。再読み込みしてください。",
+    "reload": "再読み込み",
+    "panAriaLeft": "左の皿",
+    "panAriaRight": "右の皿",
+    "removePiece": "押して外す",
+    "scaleAria": "真鍮てんびん：{eq}",
+    "startSolve": "解き始める",
+    "editPuzzle": "問題を編集",
+    "trySandbox": "自由モードへ",
+    "allSolved": "全14ステージ達成！",
+    "shareInvalid": "共有する前に、x を含めて左右をつり合わせてください。",
+    "needBalanceToSolve": "解く前に x を置き、左右をつり合わせてください。",
+    "solveHintSandbox": "両辺に同じ操作をして x の値を求めましょう。"
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "황동 저울 대수",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "share": "링크 공유",
+    "copied": "링크 복사됨",
+    "copyFailed": "복사 실패",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "modeChallenges": "단계별 문제",
+    "modeSandbox": "자유 출제",
+    "bothSidesLabel": "양쪽 동시",
+    "placeLabel": "놓을 접시",
+    "leftPan": "왼쪽",
+    "rightPan": "오른쪽",
+    "bothPans": "양쪽",
+    "undo": "실행 취소",
+    "reset": "다시 시작",
+    "hint": "힌트",
+    "nextLevel": "다음",
+    "prevLevel": "이전",
+    "allLevels": "단계 목록",
+    "sound": "소리",
+    "balanced": "평형",
+    "leftHeavy": "왼쪽이 무거움",
+    "rightHeavy": "오른쪽이 무거움",
+    "solvedLabel": "해결됨",
+    "mysteryX": "미지수 x",
+    "customX": "x 설정",
+    "showX": "x 보기",
+    "hideX": "x 숨기기",
+    "buildHint": "추를 눌러 올리고 접시 위 조각을 누르면 뺄 수 있어요.",
+    "introBalance": "가벼운 쪽에 추를 올려 바늘을 0에 맞추세요.",
+    "introSolve": "양쪽에 같은 계산을 적용해 x 하나만 남기세요.",
+    "errLeftLow": "왼쪽 접시에 {have}만 남았습니다.",
+    "errRightLow": "오른쪽 접시에 {have}만 남았습니다.",
+    "errLeftNoX": "왼쪽에 x가 없습니다.",
+    "errRightNoX": "오른쪽에 x가 없습니다.",
+    "errNotDiv": "{bad}는 {div}등분할 수 없습니다.",
+    "errFull": "접시가 가득 찼습니다.",
+    "hintAdd": "{side} 접시에 {val}을 올리세요.",
+    "hintSub": "양쪽에서 {val}을 빼세요.",
+    "hintSubX": "양쪽에서 x 1개를 빼세요.",
+    "hintDiv": "양쪽을 {val}등분하세요 (÷{val}).",
+    "didSub": "양쪽에서 {val}을 뺐습니다.",
+    "didSubX": "양쪽에서 x 1개를 뺐습니다.",
+    "didDiv": "양쪽을 {val}등분했습니다.",
+    "didAdd": "양쪽에 {val}을 더했습니다.",
+    "didReset": "저울을 초기화했습니다.",
+    "didUndo": "이전 단계로 되돌렸습니다.",
+    "helpIntro": "**등호(=)는 평형**입니다. 양쪽 접시에 같은 조작을 하면 바늘이 **0**으로 돌아옵니다.",
+    "helpPlay": "**단계별 문제**에서 **−1, −2, −5, −x, ÷2, ÷3, ÷4**를 양쪽에 적용해 **x**를 구하세요.",
+    "helpSandbox": "**자유 출제**에서 문제를 만들고 **링크 공유**로 전달할 수 있습니다.",
+    "helpSound": "평형을 이룰 때 부드러운 황동 공명음이 울립니다.",
+    "stage1": "평형",
+    "stage2": "빼기",
+    "stage3": "나누기",
+    "stage4": "2단계",
+    "errorFallback": "오류가 발생했습니다. 새로고침해 주세요.",
+    "reload": "새로고침",
+    "panAriaLeft": "왼쪽 접시",
+    "panAriaRight": "오른쪽 접시",
+    "removePiece": "눌러서 제거",
+    "scaleAria": "황동 저울: {eq}",
+    "startSolve": "풀이 시작",
+    "editPuzzle": "문제 수정",
+    "trySandbox": "자유 출제 해보기",
+    "allSolved": "14개 단계를 모두 완료했습니다!",
+    "shareInvalid": "공유하기 전에 x가 포함된 균형 방정식을 만드세요.",
+    "needBalanceToSolve": "풀기 전에 x를 놓고 양쪽 무게를 맞추세요.",
+    "solveHintSandbox": "양쪽에 같은 연산을 적용해 x를 구해 보세요."
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Balanza algebraica",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "share": "Compartir enlace",
+    "copied": "Enlace copiado",
+    "copyFailed": "No se pudo copiar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "moreApps": "Ver más apps de TaiOne ↗",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "modeChallenges": "Retos",
+    "modeSandbox": "Libre",
+    "bothSidesLabel": "Ambos lados",
+    "placeLabel": "Poner en",
+    "leftPan": "Izq.",
+    "rightPan": "Der.",
+    "bothPans": "Ambos",
+    "undo": "Deshacer",
+    "reset": "Reiniciar",
+    "hint": "Pista",
+    "nextLevel": "Siguiente",
+    "prevLevel": "Anterior",
+    "allLevels": "Niveles",
+    "sound": "Sonido",
+    "balanced": "Equilibrada",
+    "leftHeavy": "Izquierda más pesada",
+    "rightHeavy": "Derecha más pesada",
+    "solvedLabel": "Resuelto",
+    "mysteryX": "Bloque x",
+    "customX": "Valor de x",
+    "showX": "Ver x",
+    "hideX": "Ocultar x",
+    "buildHint": "Toca una pesa para añadirla o toca una pieza en el plato para quitarla.",
+    "introBalance": "Añade pesas al plato más ligero hasta que la aguja marque cero.",
+    "introSolve": "Haz lo mismo en ambos lados para dejar sola una x.",
+    "errLeftLow": "Solo quedan {have} en el plato izquierdo.",
+    "errRightLow": "Solo quedan {have} en el plato derecho.",
+    "errLeftNoX": "No hay x en el plato izquierdo.",
+    "errRightNoX": "No hay x en el plato derecho.",
+    "errNotDiv": "{bad} no se puede dividir en {div} grupos iguales.",
+    "errFull": "El plato está lleno.",
+    "hintAdd": "Añade {val} al plato {side}.",
+    "hintSub": "Quita {val} de ambos lados.",
+    "hintSubX": "Quita 1 x de ambos lados.",
+    "hintDiv": "Divide ambos lados entre {val} (÷{val}).",
+    "didSub": "Se quitó {val} de ambos lados.",
+    "didSubX": "Se quitó 1 x de ambos lados.",
+    "didDiv": "Ambos lados divididos entre {val}.",
+    "didAdd": "Se añadió {val} a ambos lados.",
+    "didReset": "Balanza reiniciada.",
+    "didUndo": "Paso deshecho.",
+    "helpIntro": "El **signo igual (=)** significa equilibrio. Aplica la misma acción a ambos lados.",
+    "helpPlay": "En **Retos**, usa **−1, −2, −5, −x, ÷2, ÷3, ÷4** en ambos lados para aislar **x**.",
+    "helpSandbox": "En **Libre**, arma tu propia ecuación y pulsa **Compartir enlace**.",
+    "helpSound": "Suena una campana suave de latón al equilibrarse.",
+    "stage1": "Equilibrio",
+    "stage2": "Restar",
+    "stage3": "Dividir",
+    "stage4": "Dos pasos",
+    "errorFallback": "Algo salió mal. Recarga la página.",
+    "reload": "Recargar",
+    "panAriaLeft": "Plato izquierdo",
+    "panAriaRight": "Plato derecho",
+    "removePiece": "Tocar para quitar",
+    "scaleAria": "Balanza algebraica: {eq}",
+    "startSolve": "Empezar a resolver",
+    "editPuzzle": "Editar problema",
+    "trySandbox": "Ir al modo libre",
+    "allSolved": "¡Los 14 retos completados!",
+    "shareInvalid": "Crea una ecuación equilibrada con x antes de compartir.",
+    "needBalanceToSolve": "Equilibra ambos lados con al menos una x antes de resolver.",
+    "solveHintSandbox": "Aplica la misma operación en ambos lados para hallar x."
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Balança algébrica",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "share": "Compartilhar link",
+    "copied": "Link copiado",
+    "copyFailed": "Falha ao copiar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "moreApps": "Ver mais apps de TaiOne ↗",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "modeChallenges": "Desafios",
+    "modeSandbox": "Livre",
+    "bothSidesLabel": "Ambos os lados",
+    "placeLabel": "Colocar em",
+    "leftPan": "Esq.",
+    "rightPan": "Dir.",
+    "bothPans": "Ambos",
+    "undo": "Desfazer",
+    "reset": "Reiniciar",
+    "hint": "Dica",
+    "nextLevel": "Próximo",
+    "prevLevel": "Anterior",
+    "allLevels": "Níveis",
+    "sound": "Som",
+    "balanced": "Equilibrada",
+    "leftHeavy": "Esquerda mais pesada",
+    "rightHeavy": "Direita mais pesada",
+    "solvedLabel": "Resolvido",
+    "mysteryX": "Bloco x",
+    "customX": "Valor de x",
+    "showX": "Ver x",
+    "hideX": "Ocultar x",
+    "buildHint": "Toque num peso para adicionar ou numa peça do prato para remover.",
+    "introBalance": "Coloque pesos no prato mais leve até o ponteiro zerar.",
+    "introSolve": "Faça a mesma operação nos dois lados para isolar x.",
+    "errLeftLow": "Restam apenas {have} no prato esquerdo.",
+    "errRightLow": "Restam apenas {have} no prato direito.",
+    "errLeftNoX": "Não há x no prato esquerdo.",
+    "errRightNoX": "Não há x no prato direito.",
+    "errNotDiv": "{bad} não pode ser dividido em {div} grupos iguais.",
+    "errFull": "O prato está cheio.",
+    "hintAdd": "Adicione {val} ao prato {side}.",
+    "hintSub": "Remova {val} dos dois lados.",
+    "hintSubX": "Remova 1 x dos dois lados.",
+    "hintDiv": "Divida os dois lados por {val} (÷{val}).",
+    "didSub": "Removido {val} dos dois lados.",
+    "didSubX": "Removido 1 x dos dois lados.",
+    "didDiv": "Ambos os lados divididos por {val}.",
+    "didAdd": "Adicionado {val} aos dois lados.",
+    "didReset": "Balança reiniciada.",
+    "didUndo": "Passo desfeito.",
+    "helpIntro": "O **sinal de igual (=)** representa equilíbrio.",
+    "helpPlay": "Nos **Desafios**, use **−1, −2, −5, −x, ÷2, ÷3, ÷4** nos dois lados para isolar **x**.",
+    "helpSandbox": "No modo **Livre**, monte equações e use **Compartilhar link**.",
+    "helpSound": "Um som suave de latão toca ao atingir o equilíbrio.",
+    "stage1": "Equilíbrio",
+    "stage2": "Subtrair",
+    "stage3": "Dividir",
+    "stage4": "Dois passos",
+    "errorFallback": "Algo deu errado. Recarregue a página.",
+    "reload": "Recarregar",
+    "panAriaLeft": "Prato esquerdo",
+    "panAriaRight": "Prato direito",
+    "removePiece": "Toque para remover",
+    "scaleAria": "Balança algébrica: {eq}",
+    "startSolve": "Começar a resolver",
+    "editPuzzle": "Editar problema",
+    "trySandbox": "Ir ao modo livre",
+    "allSolved": "Todos os 14 desafios concluídos!",
+    "shareInvalid": "Monte uma equação equilibrada com x antes de compartilhar.",
+    "needBalanceToSolve": "Equilibre os dois lados com pelo menos um x antes de resolver.",
+    "solveHintSandbox": "Aplique a mesma operação nos dois lados para descobrir x."
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Balance algébrique",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "share": "Partager le lien",
+    "copied": "Lien copié",
+    "copyFailed": "Copie impossible",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "moreApps": "Voir d’autres apps de TaiOne ↗",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "modeChallenges": "Défis",
+    "modeSandbox": "Libre",
+    "bothSidesLabel": "Deux côtés",
+    "placeLabel": "Placer sur",
+    "leftPan": "Gauche",
+    "rightPan": "Droite",
+    "bothPans": "Les deux",
+    "undo": "Annuler",
+    "reset": "Recommencer",
+    "hint": "Indice",
+    "nextLevel": "Suivant",
+    "prevLevel": "Précédent",
+    "allLevels": "Niveaux",
+    "sound": "Son",
+    "balanced": "Équilibrée",
+    "leftHeavy": "Gauche plus lourde",
+    "rightHeavy": "Droite plus lourde",
+    "solvedLabel": "Résolu",
+    "mysteryX": "Bloc x",
+    "customX": "Valeur de x",
+    "showX": "Voir x",
+    "hideX": "Masquer x",
+    "buildHint": "Touchez un poids pour l’ajouter ou une pièce du plateau pour la retirer.",
+    "introBalance": "Ajoutez des poids au plateau léger pour mettre l’aiguille à zéro.",
+    "introSolve": "Appliquez la même action des deux côtés pour isoler x.",
+    "errLeftLow": "Il ne reste que {have} à gauche.",
+    "errRightLow": "Il ne reste que {have} à droite.",
+    "errLeftNoX": "Aucun x sur le plateau gauche.",
+    "errRightNoX": "Aucun x sur le plateau droit.",
+    "errNotDiv": "{bad} ne se divise pas en {div} parts égales.",
+    "errFull": "Plateau plein.",
+    "hintAdd": "Ajoutez {val} à {side}.",
+    "hintSub": "Retirez {val} des deux côtés.",
+    "hintSubX": "Retirez 1 x des deux côtés.",
+    "hintDiv": "Divisez les deux côtés par {val} (÷{val}).",
+    "didSub": "{val} retiré des deux côtés.",
+    "didSubX": "1 x retiré des deux côtés.",
+    "didDiv": "Deux côtés divisés par {val}.",
+    "didAdd": "{val} ajouté des deux côtés.",
+    "didReset": "Balance réinitialisée.",
+    "didUndo": "Action annulée.",
+    "helpIntro": "Le **signe égal (=)** signifie l’équilibre.",
+    "helpPlay": "Dans **Défis**, utilisez **−1, −2, −5, −x, ÷2, ÷3, ÷4** pour isoler **x**.",
+    "helpSandbox": "En mode **Libre**, créez une équation et utilisez **Partager le lien**.",
+    "helpSound": "Un carillon de laiton doux résonne à l’équilibre.",
+    "stage1": "Équilibre",
+    "stage2": "Soustraire",
+    "stage3": "Diviser",
+    "stage4": "Deux étapes",
+    "errorFallback": "Une erreur est survenue. Rechargez la page.",
+    "reload": "Recharger",
+    "panAriaLeft": "Plateau gauche",
+    "panAriaRight": "Plateau droit",
+    "removePiece": "Toucher pour retirer",
+    "scaleAria": "Balance algébrique : {eq}",
+    "startSolve": "Résoudre",
+    "editPuzzle": "Modifier",
+    "trySandbox": "Essayer le mode libre",
+    "allSolved": "Les 14 défis sont terminés !",
+    "shareInvalid": "Créez une équation équilibrée avec x avant de partager.",
+    "needBalanceToSolve": "Équilibrez les deux plateaux avec au moins un x avant de résoudre.",
+    "solveHintSandbox": "Appliquez la même opération des deux côtés pour trouver x."
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Waage-Algebra",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "share": "Link teilen",
+    "copied": "Link kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "modeChallenges": "Aufgaben",
+    "modeSandbox": "Freies Spiel",
+    "bothSidesLabel": "Beide Seiten",
+    "placeLabel": "Legen auf",
+    "leftPan": "Links",
+    "rightPan": "Rechts",
+    "bothPans": "Beide",
+    "undo": "Zurück",
+    "reset": "Neustart",
+    "hint": "Tipp",
+    "nextLevel": "Weiter",
+    "prevLevel": "Zurück",
+    "allLevels": "Stufen",
+    "sound": "Ton",
+    "balanced": "Im Gleichgewicht",
+    "leftHeavy": "Links schwerer",
+    "rightHeavy": "Rechts schwerer",
+    "solvedLabel": "Gelöst",
+    "mysteryX": "x-Block",
+    "customX": "Wert x",
+    "showX": "x zeigen",
+    "hideX": "x verbergen",
+    "buildHint": "Tippe ein Gewicht an, um es hinzuzufügen, oder auf ein Teil in der Schale.",
+    "introBalance": "Lege Gewichte auf die leichtere Seite, bis der Zeiger auf 0 steht.",
+    "introSolve": "Führe dieselbe Rechnung auf beiden Seiten aus, um x allein zu lassen.",
+    "errLeftLow": "Links liegen nur noch {have}.",
+    "errRightLow": "Rechts liegen nur noch {have}.",
+    "errLeftNoX": "Kein x auf der linken Schale.",
+    "errRightNoX": "Kein x auf der rechten Schale.",
+    "errNotDiv": "{bad} lässt sich nicht gleichmäßig durch {div} teilen.",
+    "errFull": "Schale ist voll.",
+    "hintAdd": "Lege {val} auf {side}.",
+    "hintSub": "Nimm {val} von beiden Seiten weg.",
+    "hintSubX": "Nimm 1 x von beiden Seiten weg.",
+    "hintDiv": "Teile beide Seiten durch {val} (÷{val}).",
+    "didSub": "{val} auf beiden Seiten abgezogen.",
+    "didSubX": "1 x auf beiden Seiten abgezogen.",
+    "didDiv": "Beide Seiten durch {val} geteilt.",
+    "didAdd": "{val} auf beiden Seiten addiert.",
+    "didReset": "Waage zurückgesetzt.",
+    "didUndo": "Schritt rückgängig gemacht.",
+    "helpIntro": "Das **Gleichheitszeichen (=)** bedeutet Gleichgewicht.",
+    "helpPlay": "Nutze in **Aufgaben** **−1, −2, −5, −x, ÷2, ÷3, ÷4** auf beiden Seiten, um **x** zu finden.",
+    "helpSandbox": "Im **Freien Spiel** kannst du eigene Aufgaben bauen und per **Link teilen** senden.",
+    "helpSound": "Beim Gleichgewicht erklingt ein leiser Messington.",
+    "stage1": "Balance",
+    "stage2": "Abziehen",
+    "stage3": "Teilen",
+    "stage4": "Zwei Schritte",
+    "errorFallback": "Etwas ist schiefgelaufen. Bitte neu laden.",
+    "reload": "Neu laden",
+    "panAriaLeft": "Linke Waagschale",
+    "panAriaRight": "Rechte Waagschale",
+    "removePiece": "Zum Entfernen tippen",
+    "scaleAria": "Messingwaage: {eq}",
+    "startSolve": "Jetzt lösen",
+    "editPuzzle": "Aufgabe ändern",
+    "trySandbox": "Freier Modus",
+    "allSolved": "Alle 14 Aufgaben gelöst!",
+    "shareInvalid": "Stelle vor dem Teilen eine ausgeglichene Gleichung mit x auf.",
+    "needBalanceToSolve": "Bringe beide Seiten mit mindestens einem x ins Gleichgewicht.",
+    "solveHintSandbox": "Wende auf beiden Seiten dieselbe Rechenart an, um x zu finden."
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Bilancia algebrica",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "share": "Condividi link",
+    "copied": "Link copiato",
+    "copyFailed": "Copia non riuscita",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "moreApps": "Altre app di TaiOne ↗",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "modeChallenges": "Sfide",
+    "modeSandbox": "Libera",
+    "bothSidesLabel": "Entrambi i lati",
+    "placeLabel": "Metti su",
+    "leftPan": "Sin.",
+    "rightPan": "Des.",
+    "bothPans": "Entrambi",
+    "undo": "Annulla",
+    "reset": "Ricomincia",
+    "hint": "Suggerimento",
+    "nextLevel": "Avanti",
+    "prevLevel": "Indietro",
+    "allLevels": "Livelli",
+    "sound": "Suono",
+    "balanced": "In equilibrio",
+    "leftHeavy": "Sinistra più pesante",
+    "rightHeavy": "Destra più pesante",
+    "solvedLabel": "Risolto",
+    "mysteryX": "Blocco x",
+    "customX": "Valore x",
+    "showX": "Mostra x",
+    "hideX": "Nascondi x",
+    "buildHint": "Tocca un peso per aggiungerlo o un pezzo nel piatto per toglierlo.",
+    "introBalance": "Aggiungi pesi al piatto più leggero finché l’ago indica zero.",
+    "introSolve": "Applica la stessa azione ai due lati per isolare x.",
+    "errLeftLow": "Restano solo {have} a sinistra.",
+    "errRightLow": "Restano solo {have} a destra.",
+    "errLeftNoX": "Nessuna x a sinistra.",
+    "errRightNoX": "Nessuna x a destra.",
+    "errNotDiv": "{bad} non si divide in {div} parti uguali.",
+    "errFull": "Il piatto è pieno.",
+    "hintAdd": "Aggiungi {val} al piatto {side}.",
+    "hintSub": "Togli {val} da entrambi i lati.",
+    "hintSubX": "Togli 1 x da entrambi i lati.",
+    "hintDiv": "Dividi entrambi i lati per {val} (÷{val}).",
+    "didSub": "Tolto {val} da entrambi i lati.",
+    "didSubX": "Tolta 1 x da entrambi i lati.",
+    "didDiv": "Entrambi i lati divisi per {val}.",
+    "didAdd": "Aggiunto {val} a entrambi i lati.",
+    "didReset": "Bilancia azzerata.",
+    "didUndo": "Passo annullato.",
+    "helpIntro": "Il **segno uguale (=)** indica equilibrio.",
+    "helpPlay": "Nelle **Sfide**, usa **−1, −2, −5, −x, ÷2, ÷3, ÷4** sui due lati per isolare **x**.",
+    "helpSandbox": "In **Libera**, crea equazioni e usa **Condividi link**.",
+    "helpSound": "Un dolce rintocco di ottone suona quando raggiungi l’equilibrio.",
+    "stage1": "Equilibrio",
+    "stage2": "Sottrai",
+    "stage3": "Dividi",
+    "stage4": "Due passi",
+    "errorFallback": "Si è verificato un errore. Ricarica la pagina.",
+    "reload": "Ricarica",
+    "panAriaLeft": "Piatto sinistro",
+    "panAriaRight": "Piatto destro",
+    "removePiece": "Tocca per rimuovere",
+    "scaleAria": "Bilancia algebrica: {eq}",
+    "startSolve": "Inizia a risolvere",
+    "editPuzzle": "Modifica esercizio",
+    "trySandbox": "Prova la modalità libera",
+    "allSolved": "Tutte le 14 sfide completate!",
+    "shareInvalid": "Crea un’equazione in equilibrio con x prima di condividere.",
+    "needBalanceToSolve": "Equilibra entrambi i piatti con almeno una x prima di risolvere.",
+    "solveHintSandbox": "Applica la stessa operazione su entrambi i lati per trovare x."
+  },
+  "ru": {
+    "name": "Русский",
+    "appTitle": "Весы и алгебра",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "share": "Поделиться ссылкой",
+    "copied": "Ссылка скопирована",
+    "copyFailed": "Ошибка копирования",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "modeChallenges": "Уровни",
+    "modeSandbox": "Свободно",
+    "bothSidesLabel": "Обе стороны",
+    "placeLabel": "Класть на",
+    "leftPan": "Левую",
+    "rightPan": "Правую",
+    "bothPans": "Обе",
+    "undo": "Отмена",
+    "reset": "Сначала",
+    "hint": "Подсказка",
+    "nextLevel": "Далее",
+    "prevLevel": "Назад",
+    "allLevels": "Уровни",
+    "sound": "Звук",
+    "balanced": "Равновесие",
+    "leftHeavy": "Левая тяжелее",
+    "rightHeavy": "Правая тяжелее",
+    "solvedLabel": "Решено",
+    "mysteryX": "Блок x",
+    "customX": "Значение x",
+    "showX": "Показать x",
+    "hideX": "Скрыть x",
+    "buildHint": "Нажмите на гирю, чтобы добавить, или на предмет на чаше, чтобы убрать.",
+    "introBalance": "Добавьте гири на лёгкую чашу, чтобы стрелка встала на 0.",
+    "introSolve": "Выполняйте одинаковое действие с обеих сторон, чтобы найти x.",
+    "errLeftLow": "На левой чаше осталось только {have}.",
+    "errRightLow": "На правой чаше осталось только {have}.",
+    "errLeftNoX": "На левой чаше нет x.",
+    "errRightNoX": "На правой чаше нет x.",
+    "errNotDiv": "{bad} нельзя разделить поровну на {div}.",
+    "errFull": "Чаша заполнена.",
+    "hintAdd": "Добавьте {val} на чашу: {side}.",
+    "hintSub": "Уберите {val} с обеих сторон.",
+    "hintSubX": "Уберите 1 x с обеих сторон.",
+    "hintDiv": "Разделите обе стороны на {val} (÷{val}).",
+    "didSub": "Убрано {val} с обеих сторон.",
+    "didSubX": "Убран 1 x с обеих сторон.",
+    "didDiv": "Обе стороны разделены на {val}.",
+    "didAdd": "Добавлено {val} на обе стороны.",
+    "didReset": "Весы сброшены.",
+    "didUndo": "Шаг отменён.",
+    "helpIntro": "**Знак равенства (=)** означает равновесие.",
+    "helpPlay": "В **Уровнях** используйте **−1, −2, −5, −x, ÷2, ÷3, ÷4**, чтобы найти **x**.",
+    "helpSandbox": "В режиме **Свободно** составьте уравнение и нажмите **Поделиться ссылкой**.",
+    "helpSound": "При равновесии звучит мягкий латунный звон.",
+    "stage1": "Баланс",
+    "stage2": "Вычитание",
+    "stage3": "Деление",
+    "stage4": "Два шага",
+    "errorFallback": "Произошла ошибка. Перезагрузите страницу.",
+    "reload": "Перезагрузить",
+    "panAriaLeft": "Левая чаша",
+    "panAriaRight": "Правая чаша",
+    "removePiece": "Нажмите, чтобы убрать",
+    "scaleAria": "Латунные весы: {eq}",
+    "startSolve": "Начать решение",
+    "editPuzzle": "Изменить задачу",
+    "trySandbox": "Свободный режим",
+    "allSolved": "Все 14 уровней пройдены!",
+    "shareInvalid": "Перед отправкой составьте уравновешенное уравнение с x.",
+    "needBalanceToSolve": "Уравновесьте обе чаши хотя бы с одним x перед решением.",
+    "solveHintSandbox": "Выполняйте одинаковые действия с обеими чашами, чтобы найти x."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appTitle": "Terazi cebiri",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "share": "Bağlantıyı paylaş",
+    "copied": "Bağlantı kopyalandı",
+    "copyFailed": "Kopyalanamadı",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "moreApps": "Diğer TaiOne uygulamaları ↗",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "modeChallenges": "Görevler",
+    "modeSandbox": "Serbest",
+    "bothSidesLabel": "İki taraf",
+    "placeLabel": "Koy",
+    "leftPan": "Sol",
+    "rightPan": "Sağ",
+    "bothPans": "İkisi",
+    "undo": "Geri al",
+    "reset": "Baştan",
+    "hint": "İpucu",
+    "nextLevel": "Sonraki",
+    "prevLevel": "Önceki",
+    "allLevels": "Seviyeler",
+    "sound": "Ses",
+    "balanced": "Dengede",
+    "leftHeavy": "Sol daha ağır",
+    "rightHeavy": "Sağ daha ağır",
+    "solvedLabel": "Çözüldü",
+    "mysteryX": "x bloğu",
+    "customX": "x değeri",
+    "showX": "x göster",
+    "hideX": "x gizle",
+    "buildHint": "Eklemek için ağırlığa, kaldırmak için kefedeki parçaya dokunun.",
+    "introBalance": "İbre sıfıra gelene kadar hafif kefeye ağırlık ekleyin.",
+    "introSolve": "x’i yalnız bırakmak için iki tarafa aynı işlemi yapın.",
+    "errLeftLow": "Sol kefede yalnızca {have} kaldı.",
+    "errRightLow": "Sağ kefede yalnızca {have} kaldı.",
+    "errLeftNoX": "Sol kefede x yok.",
+    "errRightNoX": "Sağ kefede x yok.",
+    "errNotDiv": "{bad}, {div} eşit parçaya bölünemiyor.",
+    "errFull": "Kefe doldu.",
+    "hintAdd": "{side} kefeye {val} ekle.",
+    "hintSub": "İki taraftan {val} çıkar.",
+    "hintSubX": "İki taraftan 1 x çıkar.",
+    "hintDiv": "İki tarafı {val} ile böl (÷{val}).",
+    "didSub": "İki taraftan {val} çıkarıldı.",
+    "didSubX": "İki taraftan 1 x çıkarıldı.",
+    "didDiv": "İki taraf {val} eşit parçaya bölündü.",
+    "didAdd": "İki tarafa {val} eklendi.",
+    "didReset": "Terazi sıfırlandı.",
+    "didUndo": "Son adım geri alındı.",
+    "helpIntro": "**Eşittir (=)** işareti denge demektir.",
+    "helpPlay": "**Görevler** bölümünde **−1, −2, −5, −x, ÷2, ÷3, ÷4** ile **x**’i bulun.",
+    "helpSandbox": "**Serbest** modda kendi denkleminizi kurup paylaşabilirsiniz.",
+    "helpSound": "Dengede yumuşak bir pirinç çan sesi çalar.",
+    "stage1": "Denge",
+    "stage2": "Çıkarma",
+    "stage3": "Bölme",
+    "stage4": "İki adım",
+    "errorFallback": "Bir hata oluştu. Sayfayı yenileyin.",
+    "reload": "Yenile",
+    "panAriaLeft": "Sol kefe",
+    "panAriaRight": "Sağ kefe",
+    "removePiece": "Kaldırmak için dokun",
+    "scaleAria": "Pirinç terazi: {eq}",
+    "startSolve": "Çözmeye başla",
+    "editPuzzle": "Soruyu düzenle",
+    "trySandbox": "Serbest moda geç",
+    "allSolved": "14 seviyenin tamamı bitti!",
+    "shareInvalid": "Paylaşmadan önce x içeren dengeli bir denklem kurun.",
+    "needBalanceToSolve": "Çözmeden önce en az bir x koyup iki kefeyi dengeleyin.",
+    "solveHintSandbox": "x değerini bulmak için iki tarafa da aynı işlemi uygulayın."
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "ميزان الجبر",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "share": "مشاركة الرابط",
+    "copied": "تم نسخ الرابط",
+    "copyFailed": "تعذر النسخ",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "modeChallenges": "التحديات",
+    "modeSandbox": "حر",
+    "bothSidesLabel": "الكفتان معًا",
+    "placeLabel": "وضع في",
+    "leftPan": "اليسار",
+    "rightPan": "اليمين",
+    "bothPans": "معًا",
+    "undo": "تراجع",
+    "reset": "إعادة",
+    "hint": "تلميح",
+    "nextLevel": "التالي",
+    "prevLevel": "السابق",
+    "allLevels": "المراحل",
+    "sound": "الصوت",
+    "balanced": "متوازن",
+    "leftHeavy": "اليسار أثقل",
+    "rightHeavy": "اليمين أثقل",
+    "solvedLabel": "تم الحل",
+    "mysteryX": "قطعة x",
+    "customX": "قيمة x",
+    "showX": "إظهار x",
+    "hideX": "إخفاء x",
+    "buildHint": "اضغط على ثقل لإضافته، أو اضغط على قطعة لإزالتها.",
+    "introBalance": "أضف أثقالًا إلى الكفة الأخف حتى يصل المؤشر إلى الصفر.",
+    "introSolve": "طبّق نفس العملية على الكفتين لعزل x.",
+    "errLeftLow": "بقي {have} فقط في الكفة اليسرى.",
+    "errRightLow": "بقي {have} فقط في الكفة اليمنى.",
+    "errLeftNoX": "لا توجد x في الكفة اليسرى.",
+    "errRightNoX": "لا توجد x في الكفة اليمنى.",
+    "errNotDiv": "لا يمكن قسمة {bad} بالتساوي إلى {div} مجموعات.",
+    "errFull": "الكفة ممتلئة.",
+    "hintAdd": "أضف {val} إلى {side}.",
+    "hintSub": "اطرح {val} من الكفتين.",
+    "hintSubX": "أزل x واحدة من الكفتين.",
+    "hintDiv": "اقسم الكفتين على {val} (÷{val}).",
+    "didSub": "تم طرح {val} من الكفتين.",
+    "didSubX": "تمت إزالة x واحدة من الكفتين.",
+    "didDiv": "تمت قسمة الكفتين على {val}.",
+    "didAdd": "تمت إضافة {val} إلى الكفتين.",
+    "didReset": "أُعيد ضبط الميزان.",
+    "didUndo": "تم التراجع عن الخطوة.",
+    "helpIntro": "**علامة المساواة (=)** تعني التوازن.",
+    "helpPlay": "في **التحديات**، استخدم **−1 و−2 و−5 و−x و÷2 و÷3 و÷4** لعزل **x**.",
+    "helpSandbox": "في الوضع **الحر** أنشئ معادلتك وشارك رابطها.",
+    "helpSound": "يصدر رنين نحاسي لطيف عند التوازن.",
+    "stage1": "توازن",
+    "stage2": "طرح",
+    "stage3": "قسمة",
+    "stage4": "خطوتان",
+    "errorFallback": "حدث خطأ غير متوقع. أعد التحميل.",
+    "reload": "إعادة تحميل",
+    "panAriaLeft": "الكفة اليسرى",
+    "panAriaRight": "الكفة اليمنى",
+    "removePiece": "اضغط للإزالة",
+    "scaleAria": "ميزان الجبر: {eq}",
+    "startSolve": "ابدأ الحل",
+    "editPuzzle": "تعديل المسألة",
+    "trySandbox": "جرّب الوضع الحر",
+    "allSolved": "اكتملت جميع التحديات الأربعة عشر!",
+    "shareInvalid": "كوّن معادلة متوازنة تحتوي على x قبل المشاركة.",
+    "needBalanceToSolve": "وازن الكفتين بوجود x واحدة على الأقل قبل بدء الحل.",
+    "solveHintSandbox": "طبّق العملية نفسها على الطرفين لإيجاد قيمة x."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "तराज़ू बीजगणित",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "share": "लिंक साझा करें",
+    "copied": "लिंक कॉपी हुआ",
+    "copyFailed": "कॉपी नहीं हुआ",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "modeChallenges": "चुनौतियाँ",
+    "modeSandbox": "मुक्त मोड",
+    "bothSidesLabel": "दोनों पक्ष",
+    "placeLabel": "रखें",
+    "leftPan": "बायाँ",
+    "rightPan": "दायाँ",
+    "bothPans": "दोनों",
+    "undo": "पूर्ववत",
+    "reset": "फिर से",
+    "hint": "संकेत",
+    "nextLevel": "अगला",
+    "prevLevel": "पिछला",
+    "allLevels": "स्तर",
+    "sound": "ध्वनि",
+    "balanced": "संतुलित",
+    "leftHeavy": "बायाँ भारी",
+    "rightHeavy": "दायाँ भारी",
+    "solvedLabel": "हल हुआ",
+    "mysteryX": "x ब्लॉक",
+    "customX": "x मान",
+    "showX": "x दिखाएँ",
+    "hideX": "x छिपाएँ",
+    "buildHint": "जोड़ने के लिए बाट दबाएँ, हटाने के लिए पलड़े पर दबाएँ।",
+    "introBalance": "हल्के पलड़े पर बाट रखकर सुई को शून्य पर लाएँ।",
+    "introSolve": "दोनों पक्षों पर एक जैसा काम करके x को अकेला करें।",
+    "errLeftLow": "बाएँ पलड़े में केवल {have} बचे हैं।",
+    "errRightLow": "दाएँ पलड़े में केवल {have} बचे हैं।",
+    "errLeftNoX": "बाएँ पलड़े में x नहीं है।",
+    "errRightNoX": "दाएँ पलड़े में x नहीं है।",
+    "errNotDiv": "{bad} को {div} बराबर समूहों में नहीं बाँटा जा सकता।",
+    "errFull": "पलड़ा भर गया है।",
+    "hintAdd": "{side} पलड़े पर {val} रखें।",
+    "hintSub": "दोनों पक्षों से {val} घटाएँ।",
+    "hintSubX": "दोनों पक्षों से 1 x हटाएँ।",
+    "hintDiv": "दोनों पक्षों को {val} से भाग दें (÷{val})।",
+    "didSub": "दोनों पक्षों से {val} घटाए।",
+    "didSubX": "दोनों पक्षों से 1 x हटाया।",
+    "didDiv": "दोनों पक्षों को {val} से भाग दिया।",
+    "didAdd": "दोनों पक्षों में {val} जोड़े।",
+    "didReset": "तराज़ू रीसेट हुआ।",
+    "didUndo": "पिछला कदम वापस हुआ।",
+    "helpIntro": "**बराबर चिह्न (=)** का अर्थ संतुलन है।",
+    "helpPlay": "**चुनौतियाँ** में **−1, −2, −5, −x, ÷2, ÷3, ÷4** से **x** निकालें।",
+    "helpSandbox": "**मुक्त मोड** में अपनी समीकरण बनाकर साझा करें।",
+    "helpSound": "संतुलन होने पर हल्की पीतल की घंटी बजती है।",
+    "stage1": "संतुलन",
+    "stage2": "घटाव",
+    "stage3": "भाग",
+    "stage4": "दो चरण",
+    "errorFallback": "कुछ गलत हुआ। कृपया रीलोड करें।",
+    "reload": "रीलोड",
+    "panAriaLeft": "बायाँ पलड़ा",
+    "panAriaRight": "दायाँ पलड़ा",
+    "removePiece": "हटाने के लिए दबाएँ",
+    "scaleAria": "पीतल तराज़ू: {eq}",
+    "startSolve": "हल शुरू करें",
+    "editPuzzle": "प्रश्न बदलें",
+    "trySandbox": "फ्री मोड आज़माएँ",
+    "allSolved": "सभी 14 स्तर पूरे हुए!",
+    "shareInvalid": "साझा करने से पहले x के साथ संतुलित समीकरण बनाएँ।",
+    "needBalanceToSolve": "हल शुरू करने से पहले कम से कम एक x रखकर दोनों पलड़े संतुलित करें।",
+    "solveHintSandbox": "x का मान निकालने के लिए दोनों तरफ़ एक ही क्रिया करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appTitle": "দাঁড়িপাল্লা বীজगणিত",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "share": "লিঙ্ক শেয়ার",
+    "copied": "লিঙ্ক কপি হয়েছে",
+    "copyFailed": "কপি হয়নি",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "modeChallenges": "ধাপসমূহ",
+    "modeSandbox": "মুক্ত মোড",
+    "bothSidesLabel": "উভয় দিক",
+    "placeLabel": "রাখুন",
+    "leftPan": "বাম",
+    "rightPan": "ডান",
+    "bothPans": "উভয়",
+    "undo": "পূর্বাবস্থা",
+    "reset": "পুনরায়",
+    "hint": "ইঙ্গিত",
+    "nextLevel": "পরবর্তী",
+    "prevLevel": "আগের",
+    "allLevels": "স্তর",
+    "sound": "শব্দ",
+    "balanced": "সমতুল",
+    "leftHeavy": "বাম ভারী",
+    "rightHeavy": "ডান ভারী",
+    "solvedLabel": "সমাধান",
+    "mysteryX": "x ব্লক",
+    "customX": "x মান",
+    "showX": "x দেখান",
+    "hideX": "x লুকান",
+    "buildHint": "যোগ করতে বাটখারা চাপুন, সরাতে পাল্লার বস্তু চাপুন।",
+    "introBalance": "হালকা পাল্লায় বাটখারা দিয়ে কাঁটা শূন্যে আনুন।",
+    "introSolve": "উভয় দিকে একই কাজ করে x আলাদা করুন।",
+    "errLeftLow": "বাম পাল্লায় মাত্র {have} আছে।",
+    "errRightLow": "ডান পাল্লায় মাত্র {have} আছে।",
+    "errLeftNoX": "বাম পাল্লায় x নেই।",
+    "errRightNoX": "ডান পাল্লায় x নেই।",
+    "errNotDiv": "{bad}-কে {div} সমান ভাগে ভাগ করা যায় না।",
+    "errFull": "পাল্লা ভরে গেছে।",
+    "hintAdd": "{side} পাল্লায় {val} যোগ করুন।",
+    "hintSub": "উভয় দিক থেকে {val} বিয়োগ করুন।",
+    "hintSubX": "উভয় দিক থেকে 1টি x সরান।",
+    "hintDiv": "উভয় দিককে {val} দিয়ে ভাগ করুন (÷{val})।",
+    "didSub": "উভয় দিক থেকে {val} বিয়োগ হয়েছে।",
+    "didSubX": "উভয় দিক থেকে 1টি x সরানো হয়েছে।",
+    "didDiv": "উভয় দিককে {val} দিয়ে ভাগ হয়েছে।",
+    "didAdd": "উভয় দিকে {val} যোগ হয়েছে।",
+    "didReset": "পাল্লা রিসেট হয়েছে।",
+    "didUndo": "আগের ধাপে ফেরা হয়েছে।",
+    "helpIntro": "**সমান চিহ্ন (=)** মানে ভারসাম্য।",
+    "helpPlay": "**ধাপসমূহে** **−1, −2, −5, −x, ÷2, ÷3, ÷4** দিয়ে **x** বের করুন।",
+    "helpSandbox": "**মুক্ত মোডে** নিজের সমীকরণ বানিয়ে শেয়ার করুন।",
+    "helpSound": "সমতুল হলে পিতলের মৃদু শব্দ বাজে।",
+    "stage1": "ভারসাম্য",
+    "stage2": "বিয়োগ",
+    "stage3": "ভাগ",
+    "stage4": "দুই ধাপ",
+    "errorFallback": "কিছু ভুল হয়েছে। পুনরায় লোড করুন।",
+    "reload": "রিলোড",
+    "panAriaLeft": "বাম পাল্লা",
+    "panAriaRight": "ডান পাল্লা",
+    "removePiece": "সরাতে চাপুন",
+    "scaleAria": "পিতলের দাঁড়িপাল্লা: {eq}",
+    "startSolve": "সমাধান শুরু করুন",
+    "editPuzzle": "সমস্যা বদলান",
+    "trySandbox": "মুক্ত মোড দেখুন",
+    "allSolved": "সব ১৪টি ধাপ সম্পন্ন হয়েছে!",
+    "shareInvalid": "শেয়ার করার আগে x-সহ একটি ভারসাম্যপূর্ণ সমীকরণ তৈরি করুন।",
+    "needBalanceToSolve": "সমাধান শুরুর আগে অন্তত একটি x রেখে দুই পাশ সমান করুন।",
+    "solveHintSandbox": "x বের করতে দুই পাশে একই কাজ করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Neraca aljabar",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "share": "Bagikan tautan",
+    "copied": "Tautan disalin",
+    "copyFailed": "Gagal menyalin",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "modeChallenges": "Tantangan",
+    "modeSandbox": "Bebas",
+    "bothSidesLabel": "Kedua sisi",
+    "placeLabel": "Taruh di",
+    "leftPan": "Kiri",
+    "rightPan": "Kanan",
+    "bothPans": "Keduanya",
+    "undo": "Urungkan",
+    "reset": "Ulangi",
+    "hint": "Petunjuk",
+    "nextLevel": "Lanjut",
+    "prevLevel": "Sebelumnya",
+    "allLevels": "Level",
+    "sound": "Suara",
+    "balanced": "Seimbang",
+    "leftHeavy": "Kiri lebih berat",
+    "rightHeavy": "Kanan lebih berat",
+    "solvedLabel": "Selesai",
+    "mysteryX": "Balok x",
+    "customX": "Nilai x",
+    "showX": "Lihat x",
+    "hideX": "Sembunyikan x",
+    "buildHint": "Ketuk beban untuk menambah, atau ketuk benda di piring untuk menghapus.",
+    "introBalance": "Tambahkan beban di sisi ringan sampai jarum ke nol.",
+    "introSolve": "Lakukan operasi sama di kedua sisi untuk menyisakan x.",
+    "errLeftLow": "Sisi kiri tinggal {have}.",
+    "errRightLow": "Sisi kanan tinggal {have}.",
+    "errLeftNoX": "Tidak ada x di kiri.",
+    "errRightNoX": "Tidak ada x di kanan.",
+    "errNotDiv": "{bad} tidak bisa dibagi rata menjadi {div} kelompok.",
+    "errFull": "Piring penuh.",
+    "hintAdd": "Tambahkan {val} ke sisi {side}.",
+    "hintSub": "Kurangi {val} dari kedua sisi.",
+    "hintSubX": "Hapus 1 x dari kedua sisi.",
+    "hintDiv": "Bagi kedua sisi dengan {val} (÷{val}).",
+    "didSub": "Dikurangi {val} di kedua sisi.",
+    "didSubX": "Dihapus 1 x di kedua sisi.",
+    "didDiv": "Kedua sisi dibagi {val}.",
+    "didAdd": "Ditambah {val} di kedua sisi.",
+    "didReset": "Neraca direset.",
+    "didUndo": "Langkah dibatalkan.",
+    "helpIntro": "**Tanda sama dengan (=)** berarti seimbang.",
+    "helpPlay": "Di **Tantangan**, gunakan **−1, −2, −5, −x, ÷2, ÷3, ÷4** untuk mencari **x**.",
+    "helpSandbox": "Di mode **Bebas**, buat soal sendiri dan bagikan tautan.",
+    "helpSound": "Dentang kuningan lembut berbunyi saat seimbang.",
+    "stage1": "Seimbang",
+    "stage2": "Kurang",
+    "stage3": "Bagi",
+    "stage4": "Dua langkah",
+    "errorFallback": "Terjadi kesalahan. Muat ulang halaman.",
+    "reload": "Muat ulang",
+    "panAriaLeft": "Piring kiri",
+    "panAriaRight": "Piring kanan",
+    "removePiece": "Ketuk untuk hapus",
+    "scaleAria": "Neraca aljabar: {eq}",
+    "startSolve": "Mulai pecahkan",
+    "editPuzzle": "Ubah soal",
+    "trySandbox": "Coba Mode Bebas",
+    "allSolved": "Semua 14 tantangan selesai!",
+    "shareInvalid": "Susun persamaan seimbang dengan x sebelum membagikan.",
+    "needBalanceToSolve": "Seimbangkan kedua sisi dengan minimal satu x sebelum memecahkan.",
+    "solveHintSandbox": "Lakukan operasi yang sama di kedua sisi untuk menemukan x."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Cân đại số",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "share": "Chia sẻ liên kết",
+    "copied": "Đã sao chép",
+    "copyFailed": "Sao chép thất bại",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "moreApps": "Xem thêm ứng dụng TaiOne ↗",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "modeChallenges": "Thử thách",
+    "modeSandbox": "Tự do",
+    "bothSidesLabel": "Cả hai bên",
+    "placeLabel": "Đặt vào",
+    "leftPan": "Trái",
+    "rightPan": "Phải",
+    "bothPans": "Cả hai",
+    "undo": "Hoàn tác",
+    "reset": "Làm lại",
+    "hint": "Gợi ý",
+    "nextLevel": "Tiếp",
+    "prevLevel": "Trước",
+    "allLevels": "Màn chơi",
+    "sound": "Âm thanh",
+    "balanced": "Cân bằng",
+    "leftHeavy": "Bên trái nặng hơn",
+    "rightHeavy": "Bên phải nặng hơn",
+    "solvedLabel": "Đã giải",
+    "mysteryX": "Khối x",
+    "customX": "Giá trị x",
+    "showX": "Hiện x",
+    "hideX": "Ẩn x",
+    "buildHint": "Chạm quả cân để thêm, chạm vật trên đĩa để bỏ.",
+    "introBalance": "Thêm quả cân vào bên nhẹ hơn để kim về 0.",
+    "introSolve": "Làm cùng một phép tính ở hai bên để tìm x.",
+    "errLeftLow": "Bên trái chỉ còn {have}.",
+    "errRightLow": "Bên phải chỉ còn {have}.",
+    "errLeftNoX": "Bên trái không có x.",
+    "errRightNoX": "Bên phải không có x.",
+    "errNotDiv": "{bad} không thể chia đều thành {div} phần.",
+    "errFull": "Đĩa cân đã đầy.",
+    "hintAdd": "Thêm {val} vào đĩa {side}.",
+    "hintSub": "Bớt {val} ở cả hai bên.",
+    "hintSubX": "Bớt 1 x ở cả hai bên.",
+    "hintDiv": "Chia cả hai bên cho {val} (÷{val}).",
+    "didSub": "Đã bớt {val} ở cả hai bên.",
+    "didSubX": "Đã bớt 1 x ở cả hai bên.",
+    "didDiv": "Đã chia cả hai bên cho {val}.",
+    "didAdd": "Đã thêm {val} vào cả hai bên.",
+    "didReset": "Đã đặt lại cân.",
+    "didUndo": "Đã hoàn tác.",
+    "helpIntro": "**Dấu bằng (=)** có nghĩa là cân bằng.",
+    "helpPlay": "Trong **Thử thách**, dùng **−1, −2, −5, −x, ÷2, ÷3, ÷4** để tìm **x**.",
+    "helpSandbox": "Ở chế độ **Tự do**, tự tạo bài toán và chia sẻ liên kết.",
+    "helpSound": "Tiếng chuông đồng nhẹ vang lên khi cân bằng.",
+    "stage1": "Cân bằng",
+    "stage2": "Trừ",
+    "stage3": "Chia",
+    "stage4": "Hai bước",
+    "errorFallback": "Đã xảy ra lỗi. Hãy tải lại trang.",
+    "reload": "Tải lại",
+    "panAriaLeft": "Đĩa trái",
+    "panAriaRight": "Đĩa phải",
+    "removePiece": "Chạm để bỏ",
+    "scaleAria": "Cân đại số: {eq}",
+    "startSolve": "Bắt đầu giải",
+    "editPuzzle": "Sửa đề bài",
+    "trySandbox": "Thử chế độ tự do",
+    "allSolved": "Đã hoàn thành cả 14 thử thách!",
+    "shareInvalid": "Hãy xếp phương trình cân bằng có x trước khi chia sẻ.",
+    "needBalanceToSolve": "Hãy làm cân bằng hai đĩa cân và có ít nhất một x trước khi giải.",
+    "solveHintSandbox": "Thực hiện cùng một phép tính ở cả hai bên để tìm x."
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "ตาชั่งพีชคณิต",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "share": "แชร์ลิงก์",
+    "copied": "คัดลอกลิงก์แล้ว",
+    "copyFailed": "คัดลอกไม่สำเร็จ",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "moreApps": "ดูแอปอื่นของ TaiOne ↗",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "modeChallenges": "ด่านฝึก",
+    "modeSandbox": "อิสระ",
+    "bothSidesLabel": "ทั้งสองข้าง",
+    "placeLabel": "วางบน",
+    "leftPan": "ซ้าย",
+    "rightPan": "ขวา",
+    "bothPans": "ทั้งสอง",
+    "undo": "ย้อนกลับ",
+    "reset": "เริ่มใหม่",
+    "hint": "คำใบ้",
+    "nextLevel": "ถัดไป",
+    "prevLevel": "ก่อนหน้า",
+    "allLevels": "ด่านทั้งหมด",
+    "sound": "เสียง",
+    "balanced": "สมดุล",
+    "leftHeavy": "ซ้ายหนักกว่า",
+    "rightHeavy": "ขวาหนักกว่า",
+    "solvedLabel": "แก้ได้แล้ว",
+    "mysteryX": "บล็อก x",
+    "customX": "ค่า x",
+    "showX": "แสดง x",
+    "hideX": "ซ่อน x",
+    "buildHint": "แตะตุ้มน้ำหนักเพื่อเพิ่ม หรือแตะชิ้นบนจานเพื่อเอาออก",
+    "introBalance": "เพิ่มตุ้มน้ำหนักฝั่งที่เบากว่าจนเข็มชี้ที่ 0",
+    "introSolve": "ทำเหมือนกันทั้งสองข้างเพื่อแยก x ออกมา",
+    "errLeftLow": "จานซ้ายเหลือเพียง {have}",
+    "errRightLow": "จานขวาเหลือเพียง {have}",
+    "errLeftNoX": "ไม่มี x บนจานซ้าย",
+    "errRightNoX": "ไม่มี x บนจานขวา",
+    "errNotDiv": "{bad} แบ่งเป็น {div} กลุ่มเท่า ๆ กันไม่ได้",
+    "errFull": "จานเต็มแล้ว",
+    "hintAdd": "เพิ่ม {val} บนจาน{side}",
+    "hintSub": "ลบ {val} ออกจากทั้งสองข้าง",
+    "hintSubX": "นำ x ออก 1 ชิ้นจากทั้งสองข้าง",
+    "hintDiv": "หารทั้งสองข้างด้วย {val} (÷{val})",
+    "didSub": "ลบ {val} จากทั้งสองข้างแล้ว",
+    "didSubX": "นำ x ออก 1 ชิ้นแล้ว",
+    "didDiv": "หารทั้งสองข้างด้วย {val} แล้ว",
+    "didAdd": "เพิ่ม {val} ทั้งสองข้างแล้ว",
+    "didReset": "รีเซ็ตตาชั่งแล้ว",
+    "didUndo": "ย้อนกลับแล้ว",
+    "helpIntro": "**เครื่องหมายเท่ากับ (=)** หมายถึงสมดุล",
+    "helpPlay": "ใน **ด่านฝึก** ใช้ **−1, −2, −5, −x, ÷2, ÷3, ÷4** เพื่อหาค่า **x**",
+    "helpSandbox": "ในโหมด **อิสระ** สร้างโจทย์เองและแชร์ลิงก์ได้",
+    "helpSound": "มีเสียงระฆังทองเหลืองนุ่มนวลเมื่อสมดุล",
+    "stage1": "สมดุล",
+    "stage2": "ลบ",
+    "stage3": "หาร",
+    "stage4": "สองขั้น",
+    "errorFallback": "เกิดข้อผิดพลาด กรุณาโหลดใหม่",
+    "reload": "โหลดใหม่",
+    "panAriaLeft": "จานซ้าย",
+    "panAriaRight": "จานขวา",
+    "removePiece": "แตะเพื่อเอาออก",
+    "scaleAria": "ตาชั่งพีชคณิต: {eq}",
+    "startSolve": "เริ่มแก้โจทย์",
+    "editPuzzle": "แก้ไขโจทย์",
+    "trySandbox": "ลองโหมดอิสระ",
+    "allSolved": "ผ่านครบทั้ง 14 ด่านแล้ว!",
+    "shareInvalid": "กรุณาจัดสมการให้สมดุลและมี x ก่อนแชร์",
+    "needBalanceToSolve": "กรุณาวาง x และทำให้ทั้งสองข้างสมดุลก่อนเริ่มแก้โจทย์",
+    "solveHintSandbox": "ทำวิธีเดียวกันทั้งสองข้างเพื่อหาค่า x"
+  }
+};
+
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Progressive algebra & balance levels plus pure math / URL helpers.
+const LEVELS = Object.freeze([
+  // Stage 1: Balance Intuition (add brass weights to make the beam level)
+  { id: 'lvl-01', stage: 1, kind: 'balance', lx: 0, ln: 3, rx: 0, rn: 0, target: 3, x: 0 },
+  { id: 'lvl-02', stage: 1, kind: 'balance', lx: 0, ln: 2, rx: 0, rn: 7, target: 5, x: 0 },
+  { id: 'lvl-03', stage: 1, kind: 'balance', lx: 0, ln: 8, rx: 0, rn: 3, target: 5, x: 0 },
+
+  // Stage 2: Subtract Equally (keep both sides balanced)
+  { id: 'lvl-04', stage: 2, kind: 'solve', lx: 1, ln: 2, rx: 0, rn: 5, x: 3 },
+  { id: 'lvl-05', stage: 2, kind: 'solve', lx: 1, ln: 3, rx: 0, rn: 7, x: 4 },
+  { id: 'lvl-06', stage: 2, kind: 'solve', lx: 1, ln: 5, rx: 0, rn: 12, x: 7 },
+
+  // Stage 3: Split Equally (divide both sides into equal groups)
+  { id: 'lvl-07', stage: 3, kind: 'solve', lx: 2, ln: 0, rx: 0, rn: 6, x: 3 },
+  { id: 'lvl-08', stage: 3, kind: 'solve', lx: 2, ln: 0, rx: 0, rn: 10, x: 5 },
+  { id: 'lvl-09', stage: 3, kind: 'solve', lx: 3, ln: 0, rx: 0, rn: 12, x: 4 },
+
+  // Stage 4: Two-Step & Variables on Both Sides
+  { id: 'lvl-10', stage: 4, kind: 'solve', lx: 2, ln: 3, rx: 0, rn: 11, x: 4 },
+  { id: 'lvl-11', stage: 4, kind: 'solve', lx: 3, ln: 2, rx: 0, rn: 11, x: 3 },
+  { id: 'lvl-12', stage: 4, kind: 'solve', lx: 2, ln: 5, rx: 0, rn: 15, x: 5 },
+  { id: 'lvl-13', stage: 4, kind: 'solve', lx: 2, ln: 3, rx: 1, rn: 8, x: 5 },
+  { id: 'lvl-14', stage: 4, kind: 'solve', lx: 3, ln: 4, rx: 1, rn: 12, x: 4 }
+]);
+
+const WEIGHT_DENOMS = Object.freeze([10, 5, 2, 1]);
+
+function computeTotals(state, xOverride) {
+  const xv = Number.isFinite(xOverride) ? xOverride : (Number.isFinite(state.x) ? state.x : 4);
+  return {
+    left: state.lx * xv + state.ln,
+    right: state.rx * xv + state.rn
+  };
+}
+
+function decomposeWeights(amount) {
+  let rem = Math.max(0, Math.round(amount));
+  const out = [];
+  if (rem === 0) return out;
+  // Prefer compact yet countable brass weights: keep 5s, 2s, 1s readable before 10s
+  const denoms = rem <= 12 ? [5, 2, 1] : WEIGHT_DENOMS;
+  for (const d of denoms) {
+    while (rem >= d) {
+      out.push(d);
+      rem -= d;
+    }
+  }
+  return out;
+}
+
+function decomposeWeightsGrouped(amount, groups) {
+  if (groups <= 1 || amount % groups !== 0) return decomposeWeights(amount);
+  const perGroup = amount / groups;
+  const single = decomposeWeights(perGroup);
+  const all = [];
+  for (let i = 0; i < groups; i++) all.push(...single);
+  return all;
+}
+
+function canDivideEqually(state, d) {
+  if (!Number.isInteger(d) || d < 2 || d > 8) return false;
+  if (state.lx === 0 && state.ln === 0 && state.rx === 0 && state.rn === 0) return false;
+  return state.lx % d === 0 && state.ln % d === 0 && state.rx % d === 0 && state.rn % d === 0;
+}
+
+function applyBothSidesOp(state, op, val) {
+  const next = { lx: state.lx, ln: state.ln, rx: state.rx, rn: state.rn, x: state.x };
+  if (op === 'sub') {
+    const n = Number(val);
+    if (!Number.isInteger(n) || n <= 0) return { ok: false, reason: 'invalid' };
+    if (next.ln < n) return { ok: false, reason: 'leftTooLow', side: 'left', have: next.ln, need: n };
+    if (next.rn < n) return { ok: false, reason: 'rightTooLow', side: 'right', have: next.rn, need: n };
+    next.ln -= n;
+    next.rn -= n;
+    return { ok: true, state: next, delta: { kind: 'sub', val: n } };
+  }
+  if (op === 'subX') {
+    if (next.lx < 1) return { ok: false, reason: 'leftNoX', side: 'left' };
+    if (next.rx < 1) return { ok: false, reason: 'rightNoX', side: 'right' };
+    next.lx -= 1;
+    next.rx -= 1;
+    return { ok: true, state: next, delta: { kind: 'subX', val: 1 } };
+  }
+  if (op === 'add') {
+    const n = Number(val);
+    if (!Number.isInteger(n) || n <= 0) return { ok: false, reason: 'invalid' };
+    if (next.ln + n > 40 || next.rn + n > 40) return { ok: false, reason: 'panFull' };
+    next.ln += n;
+    next.rn += n;
+    return { ok: true, state: next, delta: { kind: 'add', val: n } };
+  }
+  if (op === 'addX') {
+    if (next.lx >= 8 || next.rx >= 8) return { ok: false, reason: 'panFull' };
+    next.lx += 1;
+    next.rx += 1;
+    return { ok: true, state: next, delta: { kind: 'addX', val: 1 } };
+  }
+  if (op === 'div') {
+    const d = Number(val);
+    if (!Number.isInteger(d) || d < 2 || d > 8) return { ok: false, reason: 'invalid' };
+    if (!canDivideEqually(next, d)) {
+      const badTerms = [];
+      if (next.lx % d !== 0) badTerms.push(next.lx + 'x');
+      if (next.ln % d !== 0) badTerms.push(String(next.ln));
+      if (next.rx % d !== 0) badTerms.push(next.rx + 'x');
+      if (next.rn % d !== 0) badTerms.push(String(next.rn));
+      return { ok: false, reason: 'notDivisible', div: d, bad: badTerms[0] || '' };
+    }
+    next.lx /= d;
+    next.ln /= d;
+    next.rx /= d;
+    next.rn /= d;
+    return { ok: true, state: next, delta: { kind: 'div', val: d } };
+  }
+  return { ok: false, reason: 'invalid' };
+}
+
+function solveState(state, kind) {
+  const totals = computeTotals(state, state.x);
+  if (totals.left !== totals.right) return false;
+  if (kind === 'balance') {
+    return totals.left > 0;
+  }
+  const leftSolved = state.lx === 1 && state.ln === 0 && state.rx === 0 && state.rn > 0;
+  const rightSolved = state.rx === 1 && state.rn === 0 && state.lx === 0 && state.ln > 0;
+  return leftSolved || rightSolved;
+}
+
+function getSolvedValue(state) {
+  if (state.lx === 1 && state.ln === 0 && state.rx === 0) return state.rn;
+  if (state.rx === 1 && state.rn === 0 && state.lx === 0) return state.ln;
+  return null;
+}
+
+function formatSide(xCount, num) {
+  const parts = [];
+  if (xCount === 1) parts.push('x');
+  else if (xCount > 1) parts.push(xCount + 'x');
+  if (num > 0 || parts.length === 0) parts.push(String(num));
+  return parts.join(' + ');
+}
+
+function formatEquation(state, xVal) {
+  const totals = computeTotals(state, xVal);
+  const diff = totals.left - totals.right;
+  return {
+    leftText: formatSide(state.lx, state.ln),
+    rightText: formatSide(state.rx, state.rn),
+    op: diff === 0 ? '=' : (diff > 0 ? '>' : '<'),
+    diff,
+    leftTotal: totals.left,
+    rightTotal: totals.right,
+    solvedValue: solveState(state, 'solve') ? getSolvedValue(state) : null
+  };
+}
+
+function suggestHint(state, kind) {
+  if (kind === 'balance') {
+    const { left, right } = computeTotals(state, state.x);
+    const diff = right - left;
+    if (diff === 0) return null;
+    const absDiff = Math.abs(diff);
+    const side = diff > 0 ? 'left' : 'right';
+    const w = WEIGHT_DENOMS.find(d => d <= absDiff) || 1;
+    return { op: 'addSide', side, val: w };
+  }
+  if (solveState(state, 'solve')) return null;
+  if (state.lx > 0 && state.rx > 0) return { op: 'subX', val: 1 };
+  const xSideNum = state.lx > 0 ? state.ln : state.rn;
+  if (xSideNum > 0) {
+    const fit = Math.min(state.ln, state.rn);
+    const w = [5, 2, 1].find(d => d <= fit) || 1;
+    return { op: 'sub', val: w };
+  }
+  const coef = Math.max(state.lx, state.rx);
+  if (coef > 1) {
+    for (const d of [2, 3, 4, 5, 6, 7, 8]) {
+      if (canDivideEqually(state, d)) return { op: 'div', val: d };
+    }
+  }
+  return null;
+}
+
+function solveExactX(lx, ln, rx, rn) {
+  const dx = lx - rx;
+  const dn = rn - ln;
+  if (dx === 0) return null;
+  if (dn % dx !== 0) return null;
+  const x = dn / dx;
+  if (!Number.isInteger(x) || x < 1 || x > 20) return null;
+  return x;
+}
+
+function buildLevelHash(index) {
+  const safe = Math.max(0, Math.min(LEVELS.length - 1, Math.round(index)));
+  return '#level=' + (safe + 1);
+}
+
+function buildPuzzleHash(state) {
+  const lx = Math.max(0, Math.min(8, Math.round(state.lx)));
+  const ln = Math.max(0, Math.min(40, Math.round(state.ln)));
+  const rx = Math.max(0, Math.min(8, Math.round(state.rx)));
+  const rn = Math.max(0, Math.min(40, Math.round(state.rn)));
+  const x = Math.max(1, Math.min(20, Math.round(state.x || 4)));
+  return '#mode=custom&lx=' + lx + '&ln=' + ln + '&rx=' + rx + '&rn=' + rn + '&x=' + x;
+}
+
+function parsePuzzleHash(hash) {
+  if (!hash || typeof hash !== 'string') return null;
+  const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+  if (!raw) return null;
+  const params = new URLSearchParams(raw);
+  if (params.has('level')) {
+    const n = Number(params.get('level'));
+    if (Number.isInteger(n) && n >= 1 && n <= LEVELS.length) {
+      return { mode: 'level', levelIndex: n - 1 };
+    }
+    return null;
+  }
+  if (params.get('mode') === 'custom') {
+    const lx = Number(params.get('lx'));
+    const ln = Number(params.get('ln'));
+    const rx = Number(params.get('rx'));
+    const rn = Number(params.get('rn'));
+    const xRaw = params.has('x') ? Number(params.get('x')) : NaN;
+    if (![lx, ln, rx, rn].every(Number.isInteger)) return null;
+    if (lx < 0 || lx > 8 || rx < 0 || rx > 8 || ln < 0 || ln > 40 || rn < 0 || rn > 40) return null;
+    const solved = solveExactX(lx, ln, rx, rn);
+    if (solved === null) {
+      if (Number.isInteger(xRaw) && xRaw >= 1 && xRaw <= 20 && lx * xRaw + ln === rx * xRaw + rn && lx !== rx) {
+        return { mode: 'custom', lx, ln, rx, rn, x: xRaw };
+      }
+      return null;
+    }
+    return { mode: 'custom', lx, ln, rx, rn, x: solved };
+  }
+  return null;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LEVELS,
+    WEIGHT_DENOMS,
+    computeTotals,
+    decomposeWeights,
+    decomposeWeightsGrouped,
+    canDivideEqually,
+    applyBothSidesOp,
+    solveState,
+    getSolvedValue,
+    formatSide,
+    formatEquation,
+    suggestHint,
+    solveExactX,
+    buildLevelHash,
+    buildPuzzleHash,
+    parsePuzzleHash
+  };
+}
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const LANG_KEY = 'balance-beam.language';
+  const STATE_KEY = 'balance-beam.state';
+  const MAX_ANGLE = 17.5;
+  const BEAM_HALF = 232;
+  const FULCRUM_X = 380;
+  const FULCRUM_Y = 128;
+
+  const prefersReducedMotion = () =>
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- Global error boundary ---
+  window.addEventListener('error', () => {
+    const bar = el('errorBar');
+    if (bar) bar.hidden = false;
+  });
+  window.addEventListener('unhandledrejection', () => {
+    const bar = el('errorBar');
+    if (bar) bar.hidden = false;
+  });
+
+  // --- Safe persistence (direct calls for archive isolator compatibility) ---
+  function readSavedLanguage() {
+    try { return matchLanguage(localStorage.getItem('archive:balance-beam:v002:' + LANG_KEY)); } catch { return undefined; }
+  }
+  function saveLanguage(code) {
+    try {
+      if (code) localStorage.setItem('archive:balance-beam:v002:' + LANG_KEY, code);
+      else localStorage.removeItem('archive:balance-beam:v002:' + LANG_KEY);
+    } catch {}
+  }
+  function readSavedState() {
+    try {
+      const raw = localStorage.getItem('archive:balance-beam:v002:' + STATE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object' || data.schemaVersion !== 1) return null;
+      const solved = Array.isArray(data.solved)
+        ? data.solved.filter(id => typeof id === 'string' && LEVELS.some(l => l.id === id))
+        : [];
+      const lastLevel = Number.isInteger(data.lastLevel)
+        ? Math.max(0, Math.min(LEVELS.length - 1, data.lastLevel))
+        : 0;
+      const sound = typeof data.sound === 'boolean' ? data.sound : true;
+      return { solved, lastLevel, sound };
+    } catch {
+      return null;
+    }
+  }
+  function persistState() {
+    try {
+      localStorage.setItem('archive:balance-beam:v002:' + STATE_KEY, JSON.stringify({
+        schemaVersion: 1,
+        solved: [...app.solved],
+        lastLevel: app.levelIndex,
+        sound: app.sound
+      }));
+    } catch {}
+  }
+
+  // --- State ---
+  const saved = readSavedState();
+  const app = {
+    langChoice: matchLanguage(new URLSearchParams(location.search).get('lang')) || readSavedLanguage(),
+    mode: 'levels', // 'levels' | 'sandbox'
+    sandboxPhase: 'build', // 'build' | 'solve'
+    sandboxInitial: null,
+    levelIndex: saved?.lastLevel ?? 0,
+    solved: new Set(saved?.solved ?? []),
+    sound: saved?.sound ?? true,
+    hideX: true,
+    targetPan: 'left', // 'left' | 'right' | 'both'
+    board: { lx: 0, ln: 3, rx: 0, rn: 0, x: 0 },
+    history: [],
+    statusKey: '',
+    statusVars: null,
+    statusTone: '', // '' | 'error' | 'solved' | 'hint'
+    suggested: null,
+    dividePreview: 0,
+    solvedBannerShown: false,
+    wasBalanced: true,
+    toastTimer: 0,
+    hintTimer: 0
+  };
+
+  // Exported guard for site.js manual update reload safety
+  window.isWorkInProgress = () => app.history.length > 0;
+
+  // --- WebAudio synthesizer (lazy, zero silent oscillators, clean suspend/close) ---
+  let audioCtx = null;
+  function getAudio() {
+    if (!app.sound) return null;
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    if (!audioCtx) {
+      try { audioCtx = new Ctor(); } catch { return null; }
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+  function suspendAudio() {
+    if (audioCtx && audioCtx.state === 'running') {
+      audioCtx.suspend().catch(() => {});
+    }
+  }
+  function closeAudio() {
+    if (audioCtx) {
+      const ctx = audioCtx;
+      audioCtx = null;
+      ctx.close().catch(() => {});
+    }
+  }
+  function playWoodTock() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(145, now + 0.06);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+  function playBrassClink(val = 1) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const base = val >= 10 ? 540 : val >= 5 ? 640 : val >= 2 ? 760 : 880;
+    for (const [mult, amp, dur] of [[1, 0.075, 0.22], [2.42, 0.03, 0.14]]) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(base * mult, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(amp, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+  }
+  function playBrassDivide(div) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = div === 4 ? [523.25, 659.25, 783.99] : div === 3 ? [493.88, 659.25] : [523.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const t = now + idx * 0.07;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.06, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.38);
+    });
+  }
+  function playBrassResonance() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Soft antique brass bell resonance (A4 + E5 + A5 warm overtones)
+    for (const [freq, amp, dur] of [[440, 0.085, 1.45], [659.25, 0.04, 1.1], [880, 0.026, 0.85]]) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(amp, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    }
+  }
+  function playGentleError() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(195, now);
+    osc.frequency.exponentialRampToValueAtTime(135, now + 0.14);
+    gain.gain.setValueAtTime(0.07, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
+  }
+
+  // --- Physics Engine (underdamped spring-damper) ---
+  const phys = {
+    angle: 0,
+    vel: 0,
+    target: 0,
+    rafId: 0,
+    lastTs: 0,
+    pulsePhase: 0
+  };
+
+  function computeTargetAngle() {
+    const { left, right } = computeTotals(app.board, app.board.x);
+    const diff = right - left; // positive = right heavier => clockwise (+)
+    if (diff === 0) return 0;
+    const sign = diff > 0 ? 1 : -1;
+    // Gentle non-linear curve so 1 unit visibly tips, 15+ rests near mechanical stop
+    const mag = Math.min(MAX_ANGLE, Math.pow(Math.abs(diff), 0.72) * 3.8);
+    return sign * mag;
+  }
+
+  function applyScaleTransform(deg) {
+    el('beamGroup').setAttribute('transform', `rotate(${deg.toFixed(3)} ${FULCRUM_X} ${FULCRUM_Y})`);
+    el('needleGroup').setAttribute('transform', `rotate(${deg.toFixed(3)} ${FULCRUM_X} ${FULCRUM_Y})`);
+    const rad = deg * Math.PI / 180;
+    const dx = Math.cos(rad) * BEAM_HALF;
+    const dy = Math.sin(rad) * BEAM_HALF;
+    el('leftPanGroup').setAttribute('transform', `translate(${(FULCRUM_X - dx).toFixed(2)} ${(FULCRUM_Y - dy).toFixed(2)})`);
+    el('rightPanGroup').setAttribute('transform', `translate(${(FULCRUM_X + dx).toFixed(2)} ${(FULCRUM_Y + dy).toFixed(2)})`);
+  }
+
+  function stepPhysics(ts) {
+    phys.rafId = 0;
+    if (!phys.lastTs) phys.lastTs = ts;
+    const dt = Math.min(0.04, Math.max(0.001, (ts - phys.lastTs) / 1000));
+    phys.lastTs = ts;
+
+    // Harmonic spring constants: natural feel for brass workshop balance
+    const stiffness = 36;
+    const damping = 5.4;
+    const acc = (phys.target - phys.angle) * stiffness - phys.vel * damping;
+    phys.vel += acc * dt;
+    phys.angle += phys.vel * dt;
+    if (phys.angle > MAX_ANGLE + 1.4) { phys.angle = MAX_ANGLE + 1.4; phys.vel *= -0.35; }
+    if (phys.angle < -MAX_ANGLE - 1.4) { phys.angle = -MAX_ANGLE - 1.4; phys.vel *= -0.35; }
+
+    applyScaleTransform(phys.angle);
+
+    let keepGoing = Math.abs(phys.target - phys.angle) > 0.02 || Math.abs(phys.vel) > 0.02;
+
+    if (phys.pulsePhase > 0) {
+      phys.pulsePhase = Math.max(0, phys.pulsePhase - dt * 1.4);
+      const t = 1 - phys.pulsePhase;
+      const ring = el('pulseRing');
+      ring.setAttribute('r', (10 + t * 28).toFixed(1));
+      ring.setAttribute('opacity', (phys.pulsePhase * 0.72).toFixed(3));
+      keepGoing = true;
+    }
+
+    if (keepGoing) {
+      phys.rafId = requestAnimationFrame(stepPhysics);
+    } else {
+      phys.angle = phys.target;
+      phys.vel = 0;
+      phys.lastTs = 0;
+      applyScaleTransform(phys.target);
+    }
+  }
+
+  function setTargetTilt(impulse = 0) {
+    phys.target = computeTargetAngle();
+    if (prefersReducedMotion()) {
+      if (phys.rafId) { cancelAnimationFrame(phys.rafId); phys.rafId = 0; }
+      phys.angle = phys.target;
+      phys.vel = 0;
+      phys.pulsePhase = 0;
+      el('pulseRing').setAttribute('opacity', '0');
+      applyScaleTransform(phys.target);
+      return;
+    }
+    phys.vel += impulse;
+    if (!phys.rafId && document.visibilityState === 'visible') {
+      phys.lastTs = 0;
+      phys.rafId = requestAnimationFrame(stepPhysics);
+    }
+  }
+
+  function triggerBalancePulse() {
+    if (prefersReducedMotion()) return;
+    phys.pulsePhase = 1;
+    if (!phys.rafId && document.visibilityState === 'visible') {
+      phys.lastTs = 0;
+      phys.rafId = requestAnimationFrame(stepPhysics);
+    }
+  }
+
+  // --- Dial Ticks Init ---
+  (function buildDialTicks() {
+    const ticks = el('dialTicks');
+    for (let deg = -20; deg <= 20; deg += 5) {
+      const rad = (deg - 90) * Math.PI / 180;
+      const r1 = deg === 0 ? 46 : (deg % 10 === 0 ? 48 : 51);
+      const r2 = 57;
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', (FULCRUM_X + Math.cos(rad) * r1).toFixed(1));
+      line.setAttribute('y1', (FULCRUM_Y + Math.sin(rad) * r1).toFixed(1));
+      line.setAttribute('x2', (FULCRUM_X + Math.cos(rad) * r2).toFixed(1));
+      line.setAttribute('y2', (FULCRUM_Y + Math.sin(rad) * r2).toFixed(1));
+      if (deg === 0) {
+        line.setAttribute('stroke', '#2f5e48');
+        line.setAttribute('stroke-width', '2.2');
+      }
+      ticks.appendChild(line);
+    }
+  })();
+
+  // --- i18n Helpers ---
+  function currentLang() {
+    return app.langChoice || detectLanguage(navigator.languages, navigator.language);
+  }
+  function tDict() {
+    return messages[currentLang()] || messages.en;
+  }
+  function formatMsg(key, vars) {
+    let text = tDict()[key] || messages.en[key] || key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) {
+        text = text.replaceAll('{' + k + '}', String(v));
+      }
+    }
+    return text;
+  }
+  // Safe bold-segment renderer (creates text & <strong> DOM nodes only; zero innerHTML).
+  function renderBoldText(node, raw) {
+    node.replaceChildren();
+    const parts = String(raw || '').split(/(\*\*[^*]+\*\*)/g);
+    for (const part of parts) {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        node.appendChild(strong);
+      } else if (part) {
+        node.appendChild(document.createTextNode(part));
+      }
+    }
+  }
+
+  function translate() {
+    const code = currentLang();
+    const t = tDict();
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.appTitle;
+    el('appTitle').textContent = t.appTitle;
+    el('version').textContent = RELEASE;
+    const langSel = el('language');
+    langSel.options[0].textContent = t.auto;
+    langSel.value = app.langChoice || 'auto';
+
+    el('language').setAttribute('aria-label', t.language);
+    el('help').setAttribute('aria-label', t.help);
+    el('close').setAttribute('aria-label', t.close);
+    el('closeLevels').setAttribute('aria-label', t.close);
+    el('shareBtn').setAttribute('aria-label', t.share);
+    el('shareBtn').setAttribute('title', t.share);
+    el('prevLevel').setAttribute('aria-label', t.prevLevel);
+    el('nextLevel').setAttribute('aria-label', t.nextLevel);
+    el('leftPanGroup').setAttribute('aria-label', t.panAriaLeft);
+    el('rightPanGroup').setAttribute('aria-label', t.panAriaRight);
+    el('addX').setAttribute('aria-label', t.mysteryX);
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const k = node.dataset.text;
+      if (t[k]) node.textContent = t[k];
+    }
+
+    renderBoldText(el('helpIntro'), t.helpIntro);
+    renderBoldText(el('helpPlay'), t.helpPlay);
+    renderBoldText(el('helpSandbox'), t.helpSandbox);
+    renderBoldText(el('helpSound'), t.helpSound);
+
+    const fb = el('feedback');
+    if (fb) {
+      const params = new URLSearchParams({ app: 'balance-beam', v: RELEASE, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    const more = el('moreApps');
+    if (more) {
+      more.setAttribute('aria-label', t.moreApps);
+    }
+
+    el('toggleXVis').textContent = app.hideX ? t.showX : t.hideX;
+    el('soundToggle').checked = app.sound;
+    render();
+  }
+
+  // --- Toast (Top Layer compatible) ---
+  function showToast(text) {
+    const toast = el('toast');
+    toast.textContent = text;
+    toast.hidden = false;
+    if (typeof toast.showPopover === 'function') {
+      try { toast.showPopover(); } catch {}
+    }
+    clearTimeout(app.toastTimer);
+    app.toastTimer = setTimeout(() => {
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+      toast.hidden = true;
+    }, 2000);
+  }
+
+  // --- Set Status Line ---
+  function setStatus(key, vars = null, tone = '') {
+    app.statusKey = key;
+    app.statusVars = vars;
+    app.statusTone = tone;
+    const line = el('statusLine');
+    line.textContent = key ? formatMsg(key, vars) : '';
+    line.className = 'status-line' + (tone ? ' is-' + tone : '');
+  }
+
+  // --- SVG Item Rendering inside Pans ---
+  function weightSize(val) {
+    if (val >= 10) return { w: 30, h: 31 };
+    if (val >= 5) return { w: 26, h: 27 };
+    if (val >= 2) return { w: 22, h: 22 };
+    return { w: 19, h: 19 };
+  }
+
+  function makeSvg(tag, attrs = {}) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  }
+
+  function renderPanItems(containerId, side, xCount, numAmount, groups = 0) {
+    const host = el(containerId);
+    host.replaceChildren();
+    const t = tDict();
+    const canRemove = (app.mode === 'sandbox' && app.sandboxPhase === 'build')
+      || (app.mode === 'levels' && currentLevel().kind === 'balance');
+
+    const weights = groups > 1 && numAmount % groups === 0
+      ? decomposeWeightsGrouped(numAmount, groups)
+      : decomposeWeights(numAmount);
+
+    const items = [];
+    for (let i = 0; i < xCount; i++) items.push({ kind: 'x', val: 1, w: 30, h: 30 });
+    for (const wv of weights) {
+      const dim = weightSize(wv);
+      items.push({ kind: 'num', val: wv, w: dim.w, h: dim.h });
+    }
+    if (!items.length) return;
+
+    // Layout items cleanly in stacked rows seated on pan rim (y = 105)
+    const maxRowWidth = 166;
+    const gap = 4;
+    if (groups > 1 && numAmount % groups === 0 && xCount % groups === 0) {
+      const perX = xCount / groups;
+      const perW = decomposeWeights(numAmount / groups);
+      const groupItems = [];
+      for (let gIdx = 0; gIdx < groups; gIdx++) {
+        const chunk = [];
+        for (let k = 0; k < perX; k++) chunk.push({ kind: 'x', val: 1, w: 28, h: 28 });
+        for (const wv of perW) {
+          const dim = weightSize(wv);
+          chunk.push({ kind: 'num', val: wv, w: dim.w, h: dim.h });
+        }
+        groupItems.push(chunk);
+      }
+      const totalItems = groupItems.reduce((s, c) => s + c.length, 0);
+      if (totalItems > 0 && totalItems <= 18) {
+        const colGap = groups >= 4 ? 7 : 11;
+        const gWidths = groupItems.map(c => c.reduce((s, it, i) => s + it.w + (i ? 2 : 0), 0));
+        const totalSingleW = gWidths.reduce((s, w) => s + w, 0) + colGap * (groups - 1);
+        const useSingleRow = totalSingleW <= 188;
+        if (useSingleRow) {
+          let gx = -totalSingleW / 2;
+          groupItems.forEach((chunk, gIdx) => {
+            const gw = gWidths[gIdx];
+            const box = makeSvg('rect', {
+              x: (gx - 3).toFixed(1),
+              y: 66,
+              width: (gw + 6).toFixed(1),
+              height: 39,
+              rx: 6,
+              fill: 'rgba(47,94,72,0.08)',
+              stroke: '#2f5e48',
+              'stroke-width': 1.2,
+              'stroke-dasharray': '3 2'
+            });
+            host.appendChild(box);
+            let ix = gx;
+            for (const it of chunk) {
+              const g = makeSvg('g', {
+                class: canRemove ? 'piece-node' : '',
+                transform: `translate(${ix.toFixed(1)} ${(102 - it.h).toFixed(1)})`
+              });
+              if (canRemove) {
+                g.setAttribute('role', 'button');
+                g.setAttribute('tabindex', '0');
+                g.setAttribute('aria-label', `${it.kind === 'x' ? 'x' : it.val} — ${t.removePiece}`);
+                const removeHandler = ev => {
+                  ev.stopPropagation();
+                  removePieceFromSide(side, it.kind, it.val);
+                };
+                g.addEventListener('click', removeHandler);
+                g.addEventListener('keydown', ev => {
+                  if (ev.key === 'Enter' || ev.key === ' ') {
+                    ev.preventDefault();
+                    removeHandler(ev);
+                  }
+                });
+              }
+              if (it.kind === 'x') {
+                g.append(makeSvg('rect', { x: 0, y: 0, width: it.w, height: it.h, rx: 4, fill: 'url(#woodBlock)', stroke: '#8c6e46', 'stroke-width': 1.1 }));
+                const txt = makeSvg('text', { x: it.w / 2, y: it.h / 2 + 5, 'text-anchor': 'middle', 'font-family': 'Georgia, "Times New Roman", serif', 'font-style': 'italic', 'font-weight': 700, 'font-size': 16, fill: '#2a2620' });
+                txt.textContent = (!app.hideX && app.mode === 'sandbox') ? String(app.board.x) : 'x';
+                g.append(txt);
+              } else {
+                g.append(
+                  makeSvg('circle', { cx: it.w / 2, cy: -2, r: 2.8, fill: '#d6b162', stroke: '#6b4e1c', 'stroke-width': 0.7 }),
+                  makeSvg('rect', { x: 0, y: 0, width: it.w, height: it.h, rx: 3, fill: 'url(#brassWeight)', stroke: '#6b4e1c', 'stroke-width': 0.9 })
+                );
+                const txt = makeSvg('text', { x: it.w / 2, y: it.h / 2 + 4.2, 'text-anchor': 'middle', 'font-size': it.val >= 10 ? 10.5 : 11.5, 'font-weight': 700, fill: '#2b200e' });
+                txt.textContent = String(it.val);
+                g.append(txt);
+              }
+              host.appendChild(g);
+              ix += it.w + 2;
+            }
+            gx += gw + colGap;
+          });
+          return;
+        }
+      }
+    }
+    const rows = [];
+    let cur = [], curW = 0;
+    for (const it of items) {
+      const needed = cur.length ? it.w + gap : it.w;
+      if (cur.length && curW + needed > maxRowWidth) {
+        rows.push({ items: cur, width: curW, maxH: Math.max(...cur.map(i => i.h)) });
+        cur = [it];
+        curW = it.w;
+      } else {
+        cur.push(it);
+        curW += needed;
+      }
+    }
+    if (cur.length) rows.push({ items: cur, width: curW, maxH: Math.max(...cur.map(i => i.h)) });
+
+    let baseY = 104;
+    for (const row of rows) {
+      let x = -row.width / 2;
+      for (const it of row.items) {
+        const yTop = baseY - it.h;
+        const g = makeSvg('g', {
+          class: canRemove ? 'piece-node' : '',
+          transform: `translate(${x.toFixed(1)} ${yTop.toFixed(1)})`
+        });
+        if (canRemove) {
+          g.setAttribute('role', 'button');
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('aria-label', `${it.kind === 'x' ? 'x' : it.val} — ${t.removePiece}`);
+          const removeHandler = ev => {
+            ev.stopPropagation();
+            removePieceFromSide(side, it.kind, it.val);
+          };
+          g.addEventListener('click', removeHandler);
+          g.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              removeHandler(ev);
+            }
+          });
+        }
+        if (it.kind === 'x') {
+          g.append(
+            makeSvg('rect', { x: 0, y: 0, width: it.w, height: it.h, rx: 4, fill: 'url(#woodBlock)', stroke: '#8c6e46', 'stroke-width': 1.2 }),
+            makeSvg('line', { x1: 4, y1: 7, x2: it.w - 4, y2: 7, stroke: '#b89566', 'stroke-opacity': 0.35, 'stroke-width': 0.8 }),
+            makeSvg('line', { x1: 4, y1: it.h - 7, x2: it.w - 4, y2: it.h - 7, stroke: '#b89566', 'stroke-opacity': 0.35, 'stroke-width': 0.8 })
+          );
+          const txt = makeSvg('text', {
+            x: it.w / 2, y: it.h / 2 + 5.5,
+            'text-anchor': 'middle',
+            'font-family': 'Georgia, "Times New Roman", serif',
+            'font-style': 'italic',
+            'font-weight': 700,
+            'font-size': 17,
+            fill: '#2a2620'
+          });
+          txt.textContent = (!app.hideX && app.mode === 'sandbox') ? String(app.board.x) : 'x';
+          g.append(txt);
+        } else {
+          // Machined brass weight with top knob
+          g.append(
+            makeSvg('circle', { cx: it.w / 2, cy: -2.2, r: 3.1, fill: '#d6b162', stroke: '#6b4e1c', 'stroke-width': 0.8 }),
+            makeSvg('rect', { x: 0, y: 0, width: it.w, height: it.h, rx: 3.5, fill: 'url(#brassWeight)', stroke: '#6b4e1c', 'stroke-width': 1 }),
+            makeSvg('rect', { x: 2, y: 1.5, width: it.w - 4, height: 1.6, rx: 0.8, fill: '#f7e5b6', opacity: 0.55 })
+          );
+          const txt = makeSvg('text', {
+            x: it.w / 2, y: it.h / 2 + 4.5,
+            'text-anchor': 'middle',
+            'font-size': it.val >= 10 ? 11.5 : 12,
+            'font-weight': 700,
+            fill: '#2b200e',
+            style: 'font-variant-numeric:tabular-nums'
+          });
+          txt.textContent = String(it.val);
+          g.append(txt);
+        }
+        host.appendChild(g);
+        x += it.w + gap;
+      }
+      baseY -= row.maxH + 3;
+    }
+  }
+
+  // --- Level & Mode Management ---
+  function currentLevel() {
+    return LEVELS[app.levelIndex];
+  }
+
+  function loadLevel(index, silent = false) {
+    app.mode = 'levels';
+    app.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+    const lvl = currentLevel();
+    app.board = { lx: lvl.lx, ln: lvl.ln, rx: lvl.rx, rn: lvl.rn, x: lvl.x };
+    app.history = [];
+    app.hideX = true;
+    app.suggested = null;
+    app.dividePreview = 0;
+    app.solvedBannerShown = false;
+    app.targetPan = lvl.ln > lvl.rn ? 'right' : 'left';
+    app.wasBalanced = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
+    setStatus(lvl.kind === 'balance' ? 'introBalance' : 'introSolve');
+    persistState();
+    setTargetTilt(silent ? 0 : (lvl.kind === 'balance' ? 1.5 : 0));
+    render();
+  }
+
+  function enterSandbox(customState) {
+    app.mode = 'sandbox';
+    if (customState) {
+      app.board = { lx: customState.lx, ln: customState.ln, rx: customState.rx, rn: customState.rn, x: customState.x };
+      app.sandboxPhase = 'solve';
+      app.sandboxInitial = { ...app.board };
+      app.hideX = true;
+      setStatus('solveHintSandbox');
+    } else {
+      app.board = { lx: 0, ln: 0, rx: 0, rn: 0, x: 4 };
+      app.sandboxPhase = 'build';
+      app.sandboxInitial = null;
+      app.hideX = false;
+      app.targetPan = 'left';
+      setStatus('buildHint');
+    }
+    app.history = [];
+    app.suggested = null;
+    app.dividePreview = 0;
+    app.solvedBannerShown = false;
+    app.wasBalanced = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
+    setTargetTilt(0);
+    render();
+  }
+
+  function toggleSandboxPhase() {
+    if (app.mode !== 'sandbox') return;
+    if (app.sandboxPhase === 'build') {
+      const totals = computeTotals(app.board, app.board.x);
+      const hasUniqueX = (app.board.lx > 0 || app.board.rx > 0) && app.board.lx !== app.board.rx;
+      if (totals.left !== totals.right || !hasUniqueX || totals.left === 0) {
+        playGentleError();
+        setStatus('needBalanceToSolve', null, 'error');
+        return;
+      }
+      app.sandboxInitial = { ...app.board };
+      app.sandboxPhase = 'solve';
+      app.hideX = true;
+      app.history = [];
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      playWoodTock();
+      setStatus('solveHintSandbox');
+      render();
+    } else {
+      app.sandboxPhase = 'build';
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      playWoodTock();
+      setStatus('buildHint');
+      render();
+    }
+  }
+
+  function pushUndo() {
+    app.history.push({ ...app.board });
+    if (app.history.length > 60) app.history.shift();
+  }
+
+  function checkAfterMove(prevBalanced, impulse = 0) {
+    const totals = computeTotals(app.board, app.board.x);
+    const nowBalanced = totals.left === totals.right;
+    const isLevelMode = app.mode === 'levels';
+    const lvl = currentLevel();
+    const solved = isLevelMode
+      ? solveState(app.board, lvl.kind)
+      : (app.sandboxPhase === 'solve' && solveState(app.board, 'solve'));
+
+    setTargetTilt(impulse);
+
+    if (!solved) {
+      app.solvedBannerShown = false;
+    }
+
+    if (solved && !app.solvedBannerShown) {
+      app.solvedBannerShown = true;
+      if (isLevelMode) {
+        app.solved.add(lvl.id);
+        persistState();
+      }
+      playBrassResonance();
+      triggerBalancePulse();
+      const isFinalLevel = isLevelMode && app.levelIndex === LEVELS.length - 1;
+      setStatus(isFinalLevel ? 'allSolved' : 'solvedLabel', null, 'solved');
+    } else if (nowBalanced && !prevBalanced) {
+      playBrassResonance();
+      triggerBalancePulse();
+    }
+    app.wasBalanced = nowBalanced;
+    render();
+  }
+
+  function addPieceToTarget(kind, val) {
+    const targets = app.targetPan === 'both' ? ['left', 'right'] : [app.targetPan];
+    // Bounds check
+    for (const side of targets) {
+      if (kind === 'x' && ((side === 'left' ? app.board.lx : app.board.rx) >= 8)) {
+        playGentleError();
+        setStatus('errFull', null, 'error');
+        return;
+      }
+      if (kind === 'num' && ((side === 'left' ? app.board.ln : app.board.rn) + val > 40)) {
+        playGentleError();
+        setStatus('errFull', null, 'error');
+        return;
+      }
+    }
+    pushUndo();
+    const prevBal = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
+    for (const side of targets) {
+      if (kind === 'x') {
+        if (side === 'left') app.board.lx += 1;
+        else app.board.rx += 1;
+      } else {
+        if (side === 'left') app.board.ln += val;
+        else app.board.rn += val;
+      }
+    }
+    app.suggested = null;
+    if (kind === 'x') playWoodTock();
+    else playBrassClink(val);
+    const impulse = app.targetPan === 'left' ? -1.8 : app.targetPan === 'right' ? 1.8 : 0.4;
+    if (app.targetPan === 'both' && kind === 'num') setStatus('didAdd', { val });
+    else setStatus('');
+    checkAfterMove(prevBal, impulse);
+  }
+
+  function removePieceFromSide(side, kind, val) {
+    pushUndo();
+    const prevBal = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
+    if (kind === 'x') {
+      if (side === 'left' && app.board.lx > 0) app.board.lx -= 1;
+      else if (side === 'right' && app.board.rx > 0) app.board.rx -= 1;
+      playWoodTock();
+    } else {
+      if (side === 'left') app.board.ln = Math.max(0, app.board.ln - val);
+      else app.board.rn = Math.max(0, app.board.rn - val);
+      playBrassClink(val);
+    }
+    app.suggested = null;
+    const impulse = side === 'left' ? 1.5 : -1.5;
+    setStatus('');
+    checkAfterMove(prevBal, impulse);
+  }
+
+  function handleAxiom(op, val) {
+    if (app.mode === 'levels' && currentLevel().kind === 'balance') return;
+    const res = applyBothSidesOp(app.board, op, val);
+    if (!res.ok) {
+      playGentleError();
+      setTargetTilt(res.side === 'left' ? -2.2 : res.side === 'right' ? 2.2 : 1.0);
+      if (res.reason === 'leftTooLow') setStatus('errLeftLow', { have: res.have }, 'error');
+      else if (res.reason === 'rightTooLow') setStatus('errRightLow', { have: res.have }, 'error');
+      else if (res.reason === 'leftNoX') setStatus('errLeftNoX', null, 'error');
+      else if (res.reason === 'rightNoX') setStatus('errRightNoX', null, 'error');
+      else if (res.reason === 'notDivisible') setStatus('errNotDiv', { bad: res.bad, div: res.div }, 'error');
+      else setStatus('errFull', null, 'error');
+      return;
+    }
+    pushUndo();
+    const prevBal = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
+    app.board = res.state;
+    app.suggested = null;
+    app.dividePreview = 0;
+
+    if (op === 'div') {
+      playBrassDivide(val);
+      setStatus('didDiv', { val });
+    } else if (op === 'subX') {
+      playWoodTock();
+      setStatus('didSubX');
+    } else {
+      playBrassClink(val);
+      setStatus('didSub', { val });
+    }
+    // Gentle equilibrium bob to physically signify equal removal
+    checkAfterMove(prevBal, op === 'div' ? 3.2 : 2.1);
+  }
+
+  function handleUndo() {
+    if (!app.history.length) return;
+    app.board = app.history.pop();
+    app.suggested = null;
+    app.dividePreview = 0;
+    app.solvedBannerShown = false;
+    playWoodTock();
+    setStatus('didUndo');
+    setTargetTilt(0);
+    render();
+  }
+
+  function handleReset() {
+    if (app.mode === 'levels') {
+      const lvl = currentLevel();
+      const same = app.board.lx === lvl.lx && app.board.ln === lvl.ln && app.board.rx === lvl.rx && app.board.rn === lvl.rn;
+      if (!same) pushUndo();
+      app.board = { lx: lvl.lx, ln: lvl.ln, rx: lvl.rx, rn: lvl.rn, x: lvl.x };
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      app.targetPan = lvl.ln > lvl.rn ? 'right' : 'left';
+      setStatus('didReset');
+      setTargetTilt(0);
+      render();
+    } else if (app.sandboxPhase === 'solve' && app.sandboxInitial) {
+      pushUndo();
+      app.board = { ...app.sandboxInitial };
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      setStatus('didReset');
+      setTargetTilt(0);
+      render();
+    } else {
+      pushUndo();
+      app.board = { lx: 0, ln: 0, rx: 0, rn: 0, x: app.board.x };
+      app.suggested = null;
+      app.dividePreview = 0;
+      app.solvedBannerShown = false;
+      setStatus('didReset');
+      setTargetTilt(0);
+      render();
+    }
+    playWoodTock();
+  }
+
+  function handleHint() {
+    if (app.mode === 'sandbox' && app.sandboxPhase === 'build') {
+      setStatus('buildHint', null, 'hint');
+      return;
+    }
+    const kind = app.mode === 'levels' ? currentLevel().kind : 'solve';
+    const hint = suggestHint(app.board, kind);
+    if (!hint) {
+      if (app.mode === 'sandbox') setStatus('buildHint', null, 'hint');
+      return;
+    }
+    app.suggested = hint;
+    clearTimeout(app.hintTimer);
+    app.hintTimer = setTimeout(() => { app.suggested = null; render(); }, 3200);
+    const t = tDict();
+    if (hint.op === 'addSide') {
+      app.targetPan = hint.side;
+      setStatus('hintAdd', { side: hint.side === 'left' ? t.leftPan : t.rightPan, val: hint.val }, 'hint');
+    } else if (hint.op === 'subX') {
+      setStatus('hintSubX', null, 'hint');
+    } else if (hint.op === 'sub') {
+      setStatus('hintSub', { val: hint.val }, 'hint');
+    } else if (hint.op === 'div') {
+      setStatus('hintDiv', { val: hint.val }, 'hint');
+    }
+    render();
+  }
+
+  function handleShare() {
+    const t = tDict();
+    let hash;
+    if (app.mode === 'levels') {
+      hash = buildLevelHash(app.levelIndex);
+    } else {
+      const shareBoard = (app.sandboxPhase === 'solve' && app.sandboxInitial) ? app.sandboxInitial : app.board;
+      hash = buildPuzzleHash(shareBoard);
+      if (!parsePuzzleHash(hash)) {
+        playGentleError();
+        setStatus('shareInvalid', null, 'error');
+        showToast(t.shareInvalid);
+        return;
+      }
+    }
+    let url;
+    if (location.protocol === 'file:') {
+      url = 'https://peterkuo.github.io/balance-beam/' + hash;
+    } else {
+      const u = new URL(location.href);
+      u.searchParams.delete('from');
+      u.searchParams.delete('__launch');
+      u.searchParams.set('lang', currentLang());
+      u.hash = hash;
+      url = u.toString();
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(url).then(
+        () => showToast(t.copied),
+        () => fallbackShare(url)
+      );
+    } else {
+      fallbackShare(url);
+    }
+  }
+
+  function fallbackShare(url) {
+    const t = tDict();
+    if (typeof navigator.share === 'function') {
+      try {
+        navigator.share({ title: t.appTitle, url }).catch(() => {});
+        return;
+      } catch {}
+    }
+    showToast(t.copyFailed);
+  }
+
+  // --- Main Render ---
+  function render() {
+    const t = tDict();
+    const isLevels = app.mode === 'levels';
+    const isSandboxBuild = !isLevels && app.sandboxPhase === 'build';
+    const isSandboxSolve = !isLevels && app.sandboxPhase === 'solve';
+    const lvl = currentLevel();
+    const isBalanceIntro = isLevels && lvl.kind === 'balance';
+    const eq = formatEquation(app.board, app.board.x);
+    const balanced = eq.diff === 0;
+    const isSolved = isLevels
+      ? solveState(app.board, lvl.kind)
+      : (isSandboxSolve && solveState(app.board, 'solve'));
+
+    // Mode tabs & meta bars
+    el('modeChallenges').setAttribute('aria-selected', String(isLevels));
+    el('modeSandbox').setAttribute('aria-selected', String(!isLevels));
+    el('levelNav').hidden = !isLevels;
+    el('sandboxMeta').hidden = isLevels;
+
+    el('levelNum').textContent = String(app.levelIndex + 1).padStart(2, '0') + ' / ' + String(LEVELS.length).padStart(2, '0');
+    el('levelStage').textContent = t['stage' + lvl.stage] || '';
+    el('prevLevel').disabled = app.levelIndex <= 0;
+    el('nextLevel').disabled = app.levelIndex >= LEVELS.length - 1;
+
+    el('xValueDisplay').textContent = app.hideX ? '?' : String(app.board.x);
+    el('xDec').disabled = app.hideX || isSandboxSolve;
+    el('xInc').disabled = app.hideX || isSandboxSolve;
+    el('toggleXVis').textContent = app.hideX ? t.showX : t.hideX;
+    el('toggleXVis').setAttribute('aria-pressed', String(!app.hideX));
+
+    const phaseBtn = el('sandboxPhaseBtn');
+    phaseBtn.textContent = isSandboxBuild ? t.startSolve : t.editPuzzle;
+    phaseBtn.classList.toggle('is-primary-chip', isSandboxBuild);
+
+    // Equation readout
+    el('eqLeft').textContent = eq.leftText;
+    el('eqOp').textContent = eq.op;
+    el('eqOp').className = 'eq-op' + (balanced ? ' is-balanced' : '');
+    el('eqRight').textContent = eq.rightText;
+    el('equation').className = 'equation' + (isSolved ? ' is-solved' : '');
+    el('scaleSvg').setAttribute('aria-label', formatMsg('scaleAria', { eq: `${eq.leftText} ${eq.op} ${eq.rightText}` }));
+
+    // Balance indicator badge
+    const badge = el('balanceBadge');
+    badge.className = 'balance-badge' + (balanced ? ' is-balanced' : '');
+    el('balanceText').textContent = isSolved
+      ? (eq.solvedValue !== null ? `${t.solvedLabel} · x = ${eq.solvedValue}` : t.solvedLabel)
+      : balanced ? t.balanced : (eq.diff > 0 ? t.leftHeavy : t.rightHeavy);
+
+    // Zero dial visual state
+    el('zeroDot').setAttribute('fill', balanced ? '#2f5e48' : '#8b6626');
+    el('zeroHalo').setAttribute('opacity', balanced ? '0.18' : '0');
+
+    // Active pan SVG highlight when placing weights
+    const showPanHighlight = isBalanceIntro || isSandboxBuild;
+    el('leftPanGroup').classList.toggle('is-active-pan', showPanHighlight && (app.targetPan === 'left' || app.targetPan === 'both'));
+    el('rightPanGroup').classList.toggle('is-active-pan', showPanHighlight && (app.targetPan === 'right' || app.targetPan === 'both'));
+
+    // Controls visibility
+    el('placeControls').hidden = !(isBalanceIntro || isSandboxBuild);
+    el('addX').hidden = isBalanceIntro;
+    el('targetBoth').hidden = isBalanceIntro;
+    el('axiomControls').hidden = isBalanceIntro || isSandboxBuild;
+
+    // Dynamic division button for coefficients 5..8
+    const coef = Math.max(app.board.lx, app.board.rx);
+    const divDyn = el('divDynamic');
+    if (coef >= 5 && coef <= 8) {
+      divDyn.hidden = false;
+      divDyn.dataset.val = String(coef);
+      divDyn.textContent = '÷' + coef;
+    } else {
+      divDyn.hidden = true;
+    }
+
+    for (const [id, pan] of [['targetLeft', 'left'], ['targetRight', 'right'], ['targetBoth', 'both']]) {
+      el(id).setAttribute('aria-pressed', String(app.targetPan === pan));
+    }
+
+    // Highlight suggested hint chip
+    for (const btn of document.querySelectorAll('.weight-btn, .op-btn')) {
+      btn.classList.remove('is-suggested');
+    }
+    if (app.suggested) {
+      if (app.suggested.op === 'addSide') {
+        const hit = el('add' + app.suggested.val);
+        if (hit) hit.classList.add('is-suggested');
+      } else if (app.suggested.op === 'subX') {
+        el('subX').classList.add('is-suggested');
+      } else if (app.suggested.op === 'sub') {
+        const hit = el('sub' + app.suggested.val);
+        if (hit) hit.classList.add('is-suggested');
+      } else if (app.suggested.op === 'div') {
+        const hit = el('div' + app.suggested.val) || (!divDyn.hidden && Number(divDyn.dataset.val) === app.suggested.val ? divDyn : null);
+        if (hit) hit.classList.add('is-suggested');
+      }
+    }
+
+    // Subtle visual muting for non-applicable both-sides axiom ops (kept clickable for learning!)
+    for (const btn of document.querySelectorAll('.op-btn')) {
+      if (btn.hidden) continue;
+      const op = btn.dataset.op;
+      const val = Number(btn.dataset.val);
+      const valid = applyBothSidesOp(app.board, op, val).ok;
+      btn.classList.toggle('is-muted', !valid);
+    }
+
+    // Render SVG pan weights (show equal dashed groups when hinting or hovering ÷d)
+    const activePreview = app.dividePreview > 1 && canDivideEqually(app.board, app.dividePreview) ? app.dividePreview : 0;
+    const divGroups = activePreview
+      || ((app.suggested?.op === 'div' && canDivideEqually(app.board, app.suggested.val)) ? app.suggested.val : 0);
+    renderPanItems('leftItems', 'left', app.board.lx, app.board.ln, divGroups);
+    renderPanItems('rightItems', 'right', app.board.rx, app.board.rn, divGroups);
+
+    // Show numeric pan totals in Balance Intro or Sandbox when x is revealed
+    const showTotal = isBalanceIntro || (!isLevels && !app.hideX);
+    el('leftPanTotal').textContent = showTotal ? String(eq.leftTotal) : '';
+    el('rightPanTotal').textContent = showTotal ? String(eq.rightTotal) : '';
+
+    // Status strip
+    if (app.statusKey) {
+      el('statusLine').textContent = formatMsg(app.statusKey, app.statusVars);
+      el('statusLine').className = 'status-line' + (app.statusTone ? ' is-' + app.statusTone : '');
+    } else {
+      el('statusLine').textContent = '';
+      el('statusLine').className = 'status-line';
+    }
+
+    // Undo / Next CTA (separate row so util-row never jumps)
+    el('undoBtn').disabled = app.history.length === 0;
+    const showNext = isLevels && isSolved;
+    el('ctaRow').hidden = !showNext;
+    if (showNext) {
+      el('nextCta').textContent = app.levelIndex < LEVELS.length - 1 ? t.nextLevel : t.trySandbox;
+    }
+  }
+
+  function renderLevelsDialog() {
+    const grid = el('levelsGrid');
+    grid.replaceChildren();
+    const t = tDict();
+    LEVELS.forEach((lvl, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const solved = app.solved.has(lvl.id);
+      btn.className = 'lvl-card' + (idx === app.levelIndex ? ' is-current' : '') + (solved ? ' is-solved' : '');
+      const top = document.createElement('div');
+      top.className = 'lvl-card-top';
+      const num = document.createElement('span');
+      num.textContent = String(idx + 1).padStart(2, '0') + ' · ' + (t['stage' + lvl.stage] || '');
+      top.appendChild(num);
+      if (solved) {
+        const dot = document.createElement('span');
+        dot.className = 'lvl-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        top.appendChild(dot);
+      }
+      const eqText = document.createElement('div');
+      eqText.className = 'lvl-card-eq';
+      eqText.dir = 'ltr';
+      const fmt = formatEquation(lvl, lvl.x);
+      eqText.textContent = lvl.kind === 'balance'
+        ? `${fmt.leftText} ? ${fmt.rightText}`
+        : `${fmt.leftText} = ${fmt.rightText}`;
+      btn.append(top, eqText);
+      btn.onclick = () => {
+        el('levelsDialog').close();
+        loadLevel(idx);
+      };
+      grid.appendChild(btn);
+    });
+  }
+
+  // --- Wire Controls ---
+  const langSel = el('language');
+  langSel.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    langSel.add(new Option(text.name, code));
+  }
+  langSel.onchange = () => {
+    app.langChoice = matchLanguage(langSel.value);
+    saveLanguage(app.langChoice);
+    if (location.protocol !== 'file:') {
+      const u = new URL(location.href);
+      u.searchParams.delete('lang');
+      history.replaceState(null, '', u);
+    }
+    translate();
+  };
+
+  el('help').onclick = () => el('helpDialog').showModal();
+  el('shareBtn').onclick = handleShare;
+  el('openLevels').onclick = () => {
+    renderLevelsDialog();
+    el('levelsDialog').showModal();
+  };
+
+  el('modeChallenges').onclick = () => loadLevel(app.levelIndex);
+  el('modeSandbox').onclick = () => enterSandbox();
+  el('sandboxPhaseBtn').onclick = toggleSandboxPhase;
+  el('prevLevel').onclick = () => loadLevel(app.levelIndex - 1);
+  el('nextLevel').onclick = () => loadLevel(app.levelIndex + 1);
+  el('nextCta').onclick = () => {
+    if (app.levelIndex < LEVELS.length - 1) loadLevel(app.levelIndex + 1);
+    else enterSandbox();
+  };
+
+  el('targetLeft').onclick = () => { app.targetPan = 'left'; render(); };
+  el('targetRight').onclick = () => { app.targetPan = 'right'; render(); };
+  el('targetBoth').onclick = () => { app.targetPan = 'both'; render(); };
+
+  // Clicking empty pan area selects that pan as target (in Balance Intro / Sandbox Build)
+  for (const [id, side] of [['leftPanGroup', 'left'], ['rightPanGroup', 'right']]) {
+    const pan = el(id);
+    pan.addEventListener('click', () => {
+      if ((app.mode === 'sandbox' && app.sandboxPhase === 'build') || (app.mode === 'levels' && currentLevel().kind === 'balance')) {
+        app.targetPan = side;
+        render();
+      }
+    });
+    pan.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        if ((app.mode === 'sandbox' && app.sandboxPhase === 'build') || (app.mode === 'levels' && currentLevel().kind === 'balance')) {
+          ev.preventDefault();
+          app.targetPan = side;
+          render();
+        }
+      }
+    });
+  }
+
+  el('addX').onclick = () => addPieceToTarget('x', 1);
+  for (const [id, val] of [['add1', 1], ['add2', 2], ['add5', 5], ['add10', 10]]) {
+    el(id).onclick = () => addPieceToTarget('num', val);
+  }
+
+  for (const [id, op, val] of [
+    ['sub1', 'sub', 1], ['sub2', 'sub', 2], ['sub5', 'sub', 5],
+    ['subX', 'subX', 1]
+  ]) {
+    el(id).onclick = () => handleAxiom(op, val);
+  }
+
+  for (const id of ['div2', 'div3', 'div4', 'divDynamic']) {
+    const btn = el(id);
+    btn.onclick = () => handleAxiom('div', Number(btn.dataset.val));
+    const showPreview = () => {
+      const d = Number(btn.dataset.val);
+      if (canDivideEqually(app.board, d)) {
+        app.dividePreview = d;
+        render();
+      }
+    };
+    const clearPreview = () => {
+      if (app.dividePreview !== 0) {
+        app.dividePreview = 0;
+        render();
+      }
+    };
+    btn.addEventListener('pointerenter', showPreview);
+    btn.addEventListener('focus', showPreview);
+    btn.addEventListener('pointerleave', clearPreview);
+    btn.addEventListener('blur', clearPreview);
+  }
+
+  el('xDec').onclick = () => {
+    if (app.hideX || (app.mode === 'sandbox' && app.sandboxPhase === 'solve')) return;
+    app.board.x = Math.max(1, app.board.x - 1);
+    setTargetTilt(0);
+    render();
+  };
+  el('xInc').onclick = () => {
+    if (app.hideX || (app.mode === 'sandbox' && app.sandboxPhase === 'solve')) return;
+    app.board.x = Math.min(20, app.board.x + 1);
+    setTargetTilt(0);
+    render();
+  };
+  el('toggleXVis').onclick = () => {
+    app.hideX = !app.hideX;
+    render();
+  };
+
+  el('undoBtn').onclick = handleUndo;
+  el('hintBtn').onclick = handleHint;
+  el('resetBtn').onclick = handleReset;
+  el('reloadBtn').onclick = () => {
+    el('errorBar').hidden = true;
+    app.history = [];
+    if (location.protocol === 'file:') {
+      loadLevel(0);
+    } else {
+      location.assign(location.href);
+    }
+  };
+
+  el('soundToggle').onchange = () => {
+    app.sound = el('soundToggle').checked;
+    persistState();
+    if (app.sound) playBrassClink(2);
+    else suspendAudio();
+  };
+
+  // Keyboard shortcuts (`?` opens Help, `Escape` closes dialogs naturally, `z` undo, arrows switch levels)
+  document.addEventListener('keydown', ev => {
+    if (ev.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ev.target.tagName)) return;
+    if (ev.key === '?' && !el('helpDialog').open) {
+      ev.preventDefault();
+      el('helpDialog').showModal();
+    } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !ev.shiftKey) {
+      ev.preventDefault();
+      handleUndo();
+    } else if (app.mode === 'levels' && !el('helpDialog').open && !el('levelsDialog').open && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      if (ev.key === 'ArrowLeft' && app.levelIndex > 0) {
+        ev.preventDefault();
+        loadLevel(app.levelIndex - 1);
+      } else if (ev.key === 'ArrowRight' && app.levelIndex < LEVELS.length - 1) {
+        ev.preventDefault();
+        loadLevel(app.levelIndex + 1);
+      }
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    const parsed = parsePuzzleHash(location.hash);
+    if (parsed?.mode === 'custom') enterSandbox(parsed);
+    else if (parsed?.mode === 'level') loadLevel(parsed.levelIndex);
+  });
+  window.addEventListener('languagechange', () => { if (!app.langChoice) translate(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (phys.rafId) { cancelAnimationFrame(phys.rafId); phys.rafId = 0; }
+      suspendAudio();
+    } else if (Math.abs(phys.target - phys.angle) > 0.02 || Math.abs(phys.vel) > 0.02) {
+      phys.lastTs = 0;
+      phys.rafId = requestAnimationFrame(stepPhysics);
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (phys.rafId) { cancelAnimationFrame(phys.rafId); phys.rafId = 0; }
+    closeAudio();
+  });
+
+  // Initial load (respects deep-link hash if present)
+  const initialHash = parsePuzzleHash(location.hash);
+  if (initialHash?.mode === 'custom') {
+    translate();
+    enterSandbox(initialHash);
+  } else if (initialHash?.mode === 'level') {
+    translate();
+    loadLevel(initialHash.levelIndex, true);
+  } else {
+    translate();
+    loadLevel(app.levelIndex, true);
+  }
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'balance-beam-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

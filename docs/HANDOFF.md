@@ -65,3 +65,5 @@ node tools/preview.mjs
 ## 已知限制與下一步
 - `v001 · Beta` 待使用者試玩回饋與後續轉正前執行 5 角色黑盒假人驗貨（`PERSONA-QA.md`）。
 - 可考量未來強化：`÷` 按下瞬間的慢動作分組動畫、負數或小數延伸關卡、家長印製題單匯出。
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
