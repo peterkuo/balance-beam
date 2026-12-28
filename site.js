@@ -57,7 +57,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         if (version <= Number(RELEASE.slice(1))) report('latest');
         else {
           report('updated');
-          if (document.visibilityState === 'visible' && document.querySelector('dialog')?.open &&
+          if (document.visibilityState === 'visible' && document.querySelector('#helpDialog')?.open &&
               canApplyUpdate()) location.reload();
         }
       } catch {

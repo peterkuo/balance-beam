@@ -51,16 +51,62 @@
       return null;
     }
   }
-  function persistState() {
-    try {
-      localStorage.setItem(STATE_KEY, JSON.stringify({
-        schemaVersion: 1,
-        solved: [...app.solved],
-        lastLevel: app.levelIndex,
-        sound: app.sound
-      }));
-    } catch {}
+  // A page writes only its own change. Never copy its old set of wins back.
+  function mergeProgress(data, change, completed) {
+    const previous = data?.schemaVersion === 1 ? data : {};
+    const solved = new Set(Array.isArray(previous.solved) ? previous.solved : []);
+    if (completed != null) solved.add(completed);
+    return { ...previous, schemaVersion: 1, ...change,
+      solved: LEVELS.filter(level => solved.has(level.id)).map(level => level.id) };
   }
+
+  function persistState(change, completed) {
+    function commit() {
+      try {
+        let data;
+        try { data = JSON.parse(localStorage.getItem(STATE_KEY)); } catch {}
+        const next = mergeProgress(data, change, completed);
+        // Clearing the record ends a generation, including delayed storage events.
+        if (!navigator.locks?.request && !next.generation) {
+          next.generation = Date.now().toString(36) + Math.random().toString(36);
+        }
+        localStorage.setItem(STATE_KEY, JSON.stringify(next));
+        updateProgress(next.solved);
+      } catch { /* Keep the current puzzle playable in restricted storage. */ }
+    }
+    if (navigator.locks?.request) navigator.locks.request(STATE_KEY, commit).catch(commit);
+    else commit();
+  }
+
+  function updateProgress(ids) {
+    app.solved = new Set(ids);
+    if (el('levelsDialog').open) renderLevelsDialog();
+  }
+
+  window.addEventListener('storage', event => {
+    if (event.key !== null && event.key !== STATE_KEY) return;
+    try {
+      const data = JSON.parse(localStorage.getItem(STATE_KEY));
+      // Older engines without Web Locks may race another read/modify/write.
+      // Reconcile only the incoming operation, never this tab's stale snapshot.
+      if (!navigator.locks?.request && event.newValue && data) {
+        const incoming = JSON.parse(event.newValue);
+        if (!data.generation || incoming.generation !== data.generation) {
+          updateProgress(mergeProgress(data, {}).solved);
+          return;
+        }
+        const added = mergeProgress(incoming, {}).solved;
+        const missing = added.filter(id => !data.solved?.includes(id));
+        if (missing.length) {
+          const merged = missing.reduce((row, id) => mergeProgress(row, {}, id), data);
+          localStorage.setItem(STATE_KEY, JSON.stringify(merged));
+          updateProgress(merged.solved);
+          return;
+        }
+      }
+      updateProgress(mergeProgress(data, {}).solved);
+    } catch {}
+  });
 
   // --- State ---
   const saved = readSavedState();
@@ -640,7 +686,7 @@
     app.targetPan = lvl.ln > lvl.rn ? 'right' : 'left';
     app.wasBalanced = computeTotals(app.board, app.board.x).left === computeTotals(app.board, app.board.x).right;
     setStatus(lvl.kind === 'balance' ? 'introBalance' : 'introSolve');
-    persistState();
+    persistState({ lastLevel: app.levelIndex });
     setTargetTilt(silent ? 0 : (lvl.kind === 'balance' ? 1.5 : 0));
     render();
   }
@@ -677,7 +723,11 @@
       const hasUniqueX = (app.board.lx > 0 || app.board.rx > 0) && app.board.lx !== app.board.rx;
       if (totals.left !== totals.right || !hasUniqueX || totals.left === 0) {
         playGentleError();
-        setStatus('needBalanceToSolve', null, 'error');
+        if (totals.left === totals.right && app.board.lx === app.board.rx && app.board.lx > 0) {
+          setStatus('sameCount', { n: app.board.lx }, 'error');
+        } else {
+          setStatus('needBalanceToSolve', null, 'error');
+        }
         return;
       }
       app.sandboxInitial = { ...app.board };
@@ -689,7 +739,7 @@
       app.solvedBannerShown = false;
       playWoodTock();
       setStatus('solveHintSandbox');
-      render();
+      checkAfterMove(true);
     } else {
       app.sandboxPhase = 'build';
       app.suggested = null;
@@ -725,7 +775,7 @@
       app.solvedBannerShown = true;
       if (isLevelMode) {
         app.solved.add(lvl.id);
-        persistState();
+        persistState({}, lvl.id);
       }
       playBrassResonance();
       triggerBalancePulse();
@@ -937,8 +987,23 @@
     }
   }
 
+  function copyLocally(value) {
+    const box = document.createElement('textarea');
+    const focus = document.activeElement;
+    box.value = value;
+    box.readOnly = true;
+    box.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(box);
+    try {
+      box.select();
+      return document.execCommand('copy');
+    } catch { return false; }
+    finally { box.remove(); focus?.focus({ preventScroll: true }); }
+  }
+
   function fallbackShare(url) {
     const t = tDict();
+    if (copyLocally(url)) return showToast(t.copied);
     if (typeof navigator.share === 'function') {
       try {
         navigator.share({ title: t.appTitle, url }).catch(() => {});
@@ -973,10 +1038,11 @@
     el('prevLevel').disabled = app.levelIndex <= 0;
     el('nextLevel').disabled = app.levelIndex >= LEVELS.length - 1;
 
-    el('xValueDisplay').textContent = app.hideX ? '?' : String(app.board.x);
+    el('xValueDisplay').textContent = app.hideX && !isSolved ? '?' : String(app.board.x);
     el('xDec').disabled = app.hideX || isSandboxSolve;
     el('xInc').disabled = app.hideX || isSandboxSolve;
     el('toggleXVis').textContent = app.hideX ? t.showX : t.hideX;
+    el('toggleXVis').hidden = isSolved && isSandboxSolve;
     el('toggleXVis').setAttribute('aria-pressed', String(!app.hideX));
 
     const phaseBtn = el('sandboxPhaseBtn');
@@ -1069,7 +1135,10 @@
     el('rightPanTotal').textContent = showTotal ? String(eq.rightTotal) : '';
 
     // Status strip
-    if (app.statusKey) {
+    if (isSolved && isSandboxSolve) {
+      el('statusLine').textContent = t.solvedLabel + ' · x = ' + app.board.x;
+      el('statusLine').className = 'status-line is-solved';
+    } else if (app.statusKey) {
       el('statusLine').textContent = formatMsg(app.statusKey, app.statusVars);
       el('statusLine').className = 'status-line' + (app.statusTone ? ' is-' + app.statusTone : '');
     } else {
@@ -1246,7 +1315,7 @@
 
   el('soundToggle').onchange = () => {
     app.sound = el('soundToggle').checked;
-    persistState();
+    persistState({ sound: app.sound });
     if (app.sound) playBrassClink(2);
     else suspendAudio();
   };

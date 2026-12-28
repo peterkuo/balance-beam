@@ -96,6 +96,7 @@ const messages = {
     "trySandbox": "Try Sandbox",
     "allSolved": "All 14 challenges complete!",
     "shareInvalid": "Build a balanced equation with x before sharing.",
+    "sameCount": "Balanced, but x counts must differ · {n}x = {n}x",
     "needBalanceToSolve": "Balance both sides with at least one x before solving.",
     "solveHintSandbox": "Apply the same operation to both sides to find x."
   },
@@ -194,6 +195,7 @@ const messages = {
     "trySandbox": "進入自由出題",
     "allSolved": "全部 14 關挑戰完成！",
     "shareInvalid": "請先擺出平衡且含未知數 x 的方程式再分享。",
+    "sameCount": "已平衡，兩側 x 數量須不同 · {n}x = {n}x",
     "needBalanceToSolve": "請先讓兩側平衡並放入 x 再開始解題。",
     "solveHintSandbox": "兩側同步加減或平分，算出 x 是多少。"
   },
@@ -292,6 +294,7 @@ const messages = {
     "trySandbox": "进入自由出题",
     "allSolved": "全部 14 关挑战完成！",
     "shareInvalid": "请先摆出平衡且含未知数 x 的方程再分享。",
+    "sameCount": "已平衡，两侧 x 数量须不同 · {n}x = {n}x",
     "needBalanceToSolve": "请先让两侧平衡并放入 x 再开始解题。",
     "solveHintSandbox": "两侧同步加减或平分，算出 x 是多少。"
   },
@@ -390,6 +393,7 @@ const messages = {
     "trySandbox": "自由モードへ",
     "allSolved": "全14ステージ達成！",
     "shareInvalid": "共有する前に、x を含めて左右をつり合わせてください。",
+    "sameCount": "つり合っていますが、左右の x の個数を変えてください · {n}x = {n}x",
     "needBalanceToSolve": "解く前に x を置き、左右をつり合わせてください。",
     "solveHintSandbox": "両辺に同じ操作をして x の値を求めましょう。"
   },
@@ -488,6 +492,7 @@ const messages = {
     "trySandbox": "자유 출제 해보기",
     "allSolved": "14개 단계를 모두 완료했습니다!",
     "shareInvalid": "공유하기 전에 x가 포함된 균형 방정식을 만드세요.",
+    "sameCount": "균형이지만 양쪽 x 개수는 달라야 합니다 · {n}x = {n}x",
     "needBalanceToSolve": "풀기 전에 x를 놓고 양쪽 무게를 맞추세요.",
     "solveHintSandbox": "양쪽에 같은 연산을 적용해 x를 구해 보세요."
   },
@@ -586,6 +591,7 @@ const messages = {
     "trySandbox": "Ir al modo libre",
     "allSolved": "¡Los 14 retos completados!",
     "shareInvalid": "Crea una ecuación equilibrada con x antes de compartir.",
+    "sameCount": "En equilibrio, pero las cantidades de x deben diferir · {n}x = {n}x",
     "needBalanceToSolve": "Equilibra ambos lados con al menos una x antes de resolver.",
     "solveHintSandbox": "Aplica la misma operación en ambos lados para hallar x."
   },
@@ -684,6 +690,7 @@ const messages = {
     "trySandbox": "Ir ao modo livre",
     "allSolved": "Todos os 14 desafios concluídos!",
     "shareInvalid": "Monte uma equação equilibrada com x antes de compartilhar.",
+    "sameCount": "Em equilíbrio, mas as quantidades de x devem ser diferentes · {n}x = {n}x",
     "needBalanceToSolve": "Equilibre os dois lados com pelo menos um x antes de resolver.",
     "solveHintSandbox": "Aplique a mesma operação nos dois lados para descobrir x."
   },
@@ -782,6 +789,7 @@ const messages = {
     "trySandbox": "Essayer le mode libre",
     "allSolved": "Les 14 défis sont terminés !",
     "shareInvalid": "Créez une équation équilibrée avec x avant de partager.",
+    "sameCount": "Équilibre atteint, mais il faut des nombres de x différents · {n}x = {n}x",
     "needBalanceToSolve": "Équilibrez les deux plateaux avec au moins un x avant de résoudre.",
     "solveHintSandbox": "Appliquez la même opération des deux côtés pour trouver x."
   },
@@ -880,6 +888,7 @@ const messages = {
     "trySandbox": "Freier Modus",
     "allSolved": "Alle 14 Aufgaben gelöst!",
     "shareInvalid": "Stelle vor dem Teilen eine ausgeglichene Gleichung mit x auf.",
+    "sameCount": "Gleichgewicht, aber die Anzahl der x muss verschieden sein · {n}x = {n}x",
     "needBalanceToSolve": "Bringe beide Seiten mit mindestens einem x ins Gleichgewicht.",
     "solveHintSandbox": "Wende auf beiden Seiten dieselbe Rechenart an, um x zu finden."
   },
@@ -978,6 +987,7 @@ const messages = {
     "trySandbox": "Prova la modalità libera",
     "allSolved": "Tutte le 14 sfide completate!",
     "shareInvalid": "Crea un’equazione in equilibrio con x prima di condividere.",
+    "sameCount": "In equilibrio, ma il numero di x deve essere diverso · {n}x = {n}x",
     "needBalanceToSolve": "Equilibra entrambi i piatti con almeno una x prima di risolvere.",
     "solveHintSandbox": "Applica la stessa operazione su entrambi i lati per trovare x."
   },
@@ -1076,6 +1086,7 @@ const messages = {
     "trySandbox": "Свободный режим",
     "allSolved": "Все 14 уровней пройдены!",
     "shareInvalid": "Перед отправкой составьте уравновешенное уравнение с x.",
+    "sameCount": "Равновесие, но число x должно различаться · {n}x = {n}x",
     "needBalanceToSolve": "Уравновесьте обе чаши хотя бы с одним x перед решением.",
     "solveHintSandbox": "Выполняйте одинаковые действия с обеими чашами, чтобы найти x."
   },
@@ -1174,6 +1185,7 @@ const messages = {
     "trySandbox": "Serbest moda geç",
     "allSolved": "14 seviyenin tamamı bitti!",
     "shareInvalid": "Paylaşmadan önce x içeren dengeli bir denklem kurun.",
+    "sameCount": "Dengede, ancak x sayıları farklı olmalı · {n}x = {n}x",
     "needBalanceToSolve": "Çözmeden önce en az bir x koyup iki kefeyi dengeleyin.",
     "solveHintSandbox": "x değerini bulmak için iki tarafa da aynı işlemi uygulayın."
   },
@@ -1272,6 +1284,7 @@ const messages = {
     "trySandbox": "جرّب الوضع الحر",
     "allSolved": "اكتملت جميع التحديات الأربعة عشر!",
     "shareInvalid": "كوّن معادلة متوازنة تحتوي على x قبل المشاركة.",
+    "sameCount": "متوازن، لكن يجب أن يختلف عدد x في الجانبين · {n}x = {n}x",
     "needBalanceToSolve": "وازن الكفتين بوجود x واحدة على الأقل قبل بدء الحل.",
     "solveHintSandbox": "طبّق العملية نفسها على الطرفين لإيجاد قيمة x."
   },
@@ -1370,6 +1383,7 @@ const messages = {
     "trySandbox": "फ्री मोड आज़माएँ",
     "allSolved": "सभी 14 स्तर पूरे हुए!",
     "shareInvalid": "साझा करने से पहले x के साथ संतुलित समीकरण बनाएँ।",
+    "sameCount": "संतुलित है, लेकिन दोनों ओर x की संख्या अलग होनी चाहिए · {n}x = {n}x",
     "needBalanceToSolve": "हल शुरू करने से पहले कम से कम एक x रखकर दोनों पलड़े संतुलित करें।",
     "solveHintSandbox": "x का मान निकालने के लिए दोनों तरफ़ एक ही क्रिया करें।"
   },
@@ -1468,6 +1482,7 @@ const messages = {
     "trySandbox": "মুক্ত মোড দেখুন",
     "allSolved": "সব ১৪টি ধাপ সম্পন্ন হয়েছে!",
     "shareInvalid": "শেয়ার করার আগে x-সহ একটি ভারসাম্যপূর্ণ সমীকরণ তৈরি করুন।",
+    "sameCount": "ভারসাম্য আছে, তবে দুই পাশে x এর সংখ্যা আলাদা হতে হবে · {n}x = {n}x",
     "needBalanceToSolve": "সমাধান শুরুর আগে অন্তত একটি x রেখে দুই পাশ সমান করুন।",
     "solveHintSandbox": "x বের করতে দুই পাশে একই কাজ করুন।"
   },
@@ -1566,6 +1581,7 @@ const messages = {
     "trySandbox": "Coba Mode Bebas",
     "allSolved": "Semua 14 tantangan selesai!",
     "shareInvalid": "Susun persamaan seimbang dengan x sebelum membagikan.",
+    "sameCount": "Seimbang, tetapi jumlah x harus berbeda · {n}x = {n}x",
     "needBalanceToSolve": "Seimbangkan kedua sisi dengan minimal satu x sebelum memecahkan.",
     "solveHintSandbox": "Lakukan operasi yang sama di kedua sisi untuk menemukan x."
   },
@@ -1664,6 +1680,7 @@ const messages = {
     "trySandbox": "Thử chế độ tự do",
     "allSolved": "Đã hoàn thành cả 14 thử thách!",
     "shareInvalid": "Hãy xếp phương trình cân bằng có x trước khi chia sẻ.",
+    "sameCount": "Đã cân bằng, nhưng số lượng x ở hai bên phải khác nhau · {n}x = {n}x",
     "needBalanceToSolve": "Hãy làm cân bằng hai đĩa cân và có ít nhất một x trước khi giải.",
     "solveHintSandbox": "Thực hiện cùng một phép tính ở cả hai bên để tìm x."
   },
@@ -1762,6 +1779,7 @@ const messages = {
     "trySandbox": "ลองโหมดอิสระ",
     "allSolved": "ผ่านครบทั้ง 14 ด่านแล้ว!",
     "shareInvalid": "กรุณาจัดสมการให้สมดุลและมี x ก่อนแชร์",
+    "sameCount": "สมดุลแล้ว แต่จำนวน x สองข้างต้องต่างกัน · {n}x = {n}x",
     "needBalanceToSolve": "กรุณาวาง x และทำให้ทั้งสองข้างสมดุลก่อนเริ่มแก้โจทย์",
     "solveHintSandbox": "ทำวิธีเดียวกันทั้งสองข้างเพื่อหาค่า x"
   }
