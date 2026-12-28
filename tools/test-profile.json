@@ -1,0 +1,499 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v004",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "webapp-kit/design.md",
+      "section": "適用範圍與裝置優先順序",
+      "scope": "一般全裝置工具的共同起點",
+      "reason": "依實際用途確認輸入與支援範圍",
+      "version": "2026-12-28"
+    },
+    {
+      "id": "project",
+      "kind": "approved",
+      "source": "AGENTS.md",
+      "section": "本專案特有需求與約定",
+      "scope": "balance-beam",
+      "reason": "等量操作、自由出題與關卡進度。單人教具須保留盤面和等式。",
+      "version": "v004"
+    },
+    {
+      "id": "decision",
+      "kind": "approved",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "第一層 · 願景、憲法與真人原話",
+      "scope": "balance-beam",
+      "reason": "等量操作、自由出題與關卡進度。單人教具須保留盤面和等式。",
+      "version": "v004"
+    },
+    {
+      "id": "limits",
+      "kind": "limitation",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "第二層 · 技術真相與決策依據",
+      "scope": "balance-beam",
+      "reason": "不整除保留可點提示，等分視覺分組，歷史資料隔離。",
+      "version": "v004"
+    },
+    {
+      "id": "usage",
+      "kind": "approved",
+      "source": "README.md",
+      "section": "Features",
+      "scope": "balance-beam",
+      "reason": "等量操作、自由出題與關卡進度。單人教具須保留盤面和等式。",
+      "version": "v004"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "level",
+      "name": "加減砝碼與解題、分頁進度及重載、離線",
+      "sources": [
+        "devices",
+        "project",
+        "decision",
+        "limits",
+        "usage"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "行動直向操作",
+          "variant": "svg"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "旋轉後仍可完成操作",
+          "variant": "svg"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可用滑鼠或鍵盤操作",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "桌面與分割視窗",
+          "variant": "svg"
+        }
+      ]
+    },
+    {
+      "id": "sandbox",
+      "name": "自由出題、模式往返與復原",
+      "sources": [
+        "devices",
+        "project",
+        "decision",
+        "limits",
+        "usage"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "行動直向操作",
+          "variant": "svg"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可觸控並讀到結果",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "旋轉後仍可完成操作",
+          "variant": "svg"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可用滑鼠或鍵盤操作",
+          "fallback": "保留可讀內容及可用操作",
+          "reason": "桌面與分割視窗",
+          "variant": "svg"
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "name": "平衡音效與無音訊時的視覺回饋",
+      "sources": [
+        "devices",
+        "project",
+        "decision",
+        "limits",
+        "usage"
+      ],
+      "environments": [
+        {
+          "id": "phone-audio",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [
+            "speaker"
+          ],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "啟用音效並有可用的音訊輸出",
+          "fallback": "仍可依算式、盤面與狀態操作",
+          "reason": "平衡提示含共鳴音",
+          "variant": "svg"
+        },
+        {
+          "id": "landscape-audio",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [
+            "speaker"
+          ],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "啟用音效並有可用的音訊輸出",
+          "fallback": "仍可依算式、盤面與狀態操作",
+          "reason": "平衡提示含共鳴音",
+          "variant": "svg"
+        },
+        {
+          "id": "desktop-audio",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [
+            "speaker"
+          ],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "啟用音效並有可用的音訊輸出",
+          "fallback": "仍可依算式、盤面與狀態操作",
+          "reason": "平衡提示含共鳴音",
+          "variant": "svg"
+        },
+        {
+          "id": "phone-silent",
+          "level": "secondary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [
+              320,
+              568
+            ],
+            "sample": [
+              390,
+              844
+            ],
+            "max": [
+              1024,
+              1366
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可讀算式與狀態",
+          "fallback": "使用視覺提示",
+          "reason": "無喇叭或瀏覽器限制",
+          "variant": "svg"
+        },
+        {
+          "id": "landscape-silent",
+          "level": "secondary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": {
+            "min": [
+              568,
+              320
+            ],
+            "sample": [
+              844,
+              390
+            ],
+            "max": [
+              1366,
+              1024
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可讀算式與狀態",
+          "fallback": "使用視覺提示",
+          "reason": "無喇叭或瀏覽器限制",
+          "variant": "svg"
+        },
+        {
+          "id": "desktop-silent",
+          "level": "secondary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [
+              640,
+              480
+            ],
+            "sample": [
+              1280,
+              800
+            ],
+            "max": [
+              1920,
+              1080
+            ]
+          },
+          "dpr": [
+            1,
+            2
+          ],
+          "minimum": "可讀算式與狀態",
+          "fallback": "使用視覺提示",
+          "reason": "無喇叭或瀏覽器限制",
+          "variant": "svg"
+        },
+        {
+          "id": "weigh",
+          "level": "na",
+          "mobile": false,
+          "inputs": [],
+          "hardware": [],
+          "orientation": "any",
+          "minimum": "不適用",
+          "fallback": "保留頁面與其他功能",
+          "reason": "程式模擬等式，沒有實物秤重任務"
+        }
+      ]
+    }
+  ]
+}

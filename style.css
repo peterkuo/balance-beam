@@ -813,3 +813,18 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
 
 #helpDialog #language { width: auto; max-width: 100%; margin: 8px 0; }
 @media (max-width: 600px) { :root { --top-gap: 10px; } }
+@media (max-width: 600px), (max-height: 540px) {
+  #scaleSvg #leftPanTotal, #scaleSvg #rightPanTotal {
+    transform: translateY(13px);
+    font-size: 29px;
+    font-weight: 700;
+    fill: #413526;
+  }
+  #scaleSvg text[fill="#2b200e"] { font-size: 23px; }
+}
+.topbar { flex-wrap: nowrap; }
+.brand { flex: 1; }
+.brand strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 370px) {
+  .brand { display: grid; gap: 0; }
+}

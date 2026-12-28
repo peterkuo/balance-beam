@@ -134,7 +134,33 @@
   };
 
   // Exported guard for site.js manual update reload safety
-  window.isWorkInProgress = () => app.history.length > 0;
+  const workspaces = new Map();
+  let activeWorkspace = '';
+  window.isWorkInProgress = () => app.history.length > 0 ||
+    [...workspaces.values()].some(saved => saved.history.length > 0);
+
+  function resumeWorkspace(key, replace = false) {
+    if (key === activeWorkspace && !replace) return true;
+    clearTimeout(app.hintTimer);
+    if (activeWorkspace) {
+      const { mode, levelIndex, sandboxPhase, sandboxInitial, hideX, targetPan,
+        board, history, statusKey, statusVars, statusTone, solvedBannerShown, wasBalanced } = app;
+      // Board and undo stack move together. Progress, audio and language stay global.
+      workspaces.set(activeWorkspace, { mode, levelIndex, sandboxPhase, sandboxInitial,
+        hideX, targetPan, board, history, statusKey, statusVars, statusTone, solvedBannerShown, wasBalanced });
+    }
+    activeWorkspace = key;
+    const previous = workspaces.get(key);
+    workspaces.delete(key);
+    if (replace || !previous) return false;
+    const levelIndex = app.levelIndex;
+    Object.assign(app, previous, { suggested: null, dividePreview: 0 });
+    if (app.mode === 'sandbox') app.levelIndex = levelIndex;
+    else persistState({ lastLevel: app.levelIndex });
+    setTargetTilt(0);
+    render();
+    return true;
+  }
 
   // --- WebAudio synthesizer (lazy, zero silent oscillators, clean suspend/close) ---
   let audioCtx = null;
@@ -472,6 +498,12 @@
 
   // --- SVG Item Rendering inside Pans ---
   function weightSize(val) {
+    if (window.matchMedia('(max-width: 600px), (max-height: 540px)').matches) {
+      if (val >= 10) return { w: 36, h: 34 };
+      if (val >= 5) return { w: 32, h: 31 };
+      if (val >= 2) return { w: 28, h: 28 };
+      return { w: 26, h: 26 };
+    }
     if (val >= 10) return { w: 30, h: 31 };
     if (val >= 5) return { w: 26, h: 27 };
     if (val >= 2) return { w: 22, h: 22 };
@@ -573,7 +605,7 @@
                   makeSvg('circle', { cx: it.w / 2, cy: -2, r: 2.8, fill: '#d6b162', stroke: '#6b4e1c', 'stroke-width': 0.7 }),
                   makeSvg('rect', { x: 0, y: 0, width: it.w, height: it.h, rx: 3, fill: 'url(#brassWeight)', stroke: '#6b4e1c', 'stroke-width': 0.9 })
                 );
-                const txt = makeSvg('text', { x: it.w / 2, y: it.h / 2 + 4.2, 'text-anchor': 'middle', 'font-size': it.val >= 10 ? 10.5 : 11.5, 'font-weight': 700, fill: '#2b200e' });
+                const txt = makeSvg('text', { x: it.w / 2, y: it.h / 2, 'dominant-baseline': 'central', 'text-anchor': 'middle', 'font-size': it.val >= 10 ? 10.5 : 11.5, 'font-weight': 700, fill: '#2b200e' });
                 txt.textContent = String(it.val);
                 g.append(txt);
               }
@@ -651,7 +683,7 @@
             makeSvg('rect', { x: 2, y: 1.5, width: it.w - 4, height: 1.6, rx: 0.8, fill: '#f7e5b6', opacity: 0.55 })
           );
           const txt = makeSvg('text', {
-            x: it.w / 2, y: it.h / 2 + 4.5,
+            x: it.w / 2, y: it.h / 2, 'dominant-baseline': 'central',
             'text-anchor': 'middle',
             'font-size': it.val >= 10 ? 11.5 : 12,
             'font-weight': 700,
@@ -674,8 +706,10 @@
   }
 
   function loadLevel(index, silent = false) {
+    const target = Math.max(0, Math.min(LEVELS.length - 1, index));
+    if (resumeWorkspace('level-' + target)) return;
     app.mode = 'levels';
-    app.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+    app.levelIndex = target;
     const lvl = currentLevel();
     app.board = { lx: lvl.lx, ln: lvl.ln, rx: lvl.rx, rn: lvl.rn, x: lvl.x };
     app.history = [];
@@ -692,6 +726,7 @@
   }
 
   function enterSandbox(customState) {
+    if (resumeWorkspace('sandbox', Boolean(customState))) return;
     app.mode = 'sandbox';
     if (customState) {
       app.board = { lx: customState.lx, ln: customState.ln, rx: customState.rx, rn: customState.rn, x: customState.x };
@@ -1191,6 +1226,9 @@
     });
   }
 
+  const compactLabels = window.matchMedia('(max-width: 600px), (max-height: 540px)');
+  compactLabels.addEventListener?.('change', () => render());
+
   // --- Wire Controls ---
   const langSel = el('language');
   langSel.add(new Option('', 'auto'));
@@ -1320,7 +1358,7 @@
     else suspendAudio();
   };
 
-  // Keyboard shortcuts (`?` opens Help, `Escape` closes dialogs naturally, `z` undo, arrows switch levels)
+  // Keyboard shortcuts (`?` opens Help, `Escape` closes dialogs naturally, Ctrl/Cmd+Z undo, arrows switch levels)
   document.addEventListener('keydown', ev => {
     if (ev.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(ev.target.tagName)) return;
     if (ev.key === '?' && !el('helpDialog').open) {

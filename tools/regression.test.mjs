@@ -24,3 +24,19 @@ test('two open tabs can complete different levels in either order', () => {
 test('preferences cannot revive cleared progress', () => {
   assert.deepEqual([...merge(null, { sound: false }).solved], []);
 });
+
+test('switching modes keeps each board, its own undo stack and current progress', () => {
+  const app = {mode:'levels',levelIndex:0,board:{ln:3},history:[{ln:2}],sound:true};
+  const scope = {app, workspaces:new Map(),activeWorkspace:'level-0',clearTimeout,
+    setTargetTilt(){},render(){},persistState(){}};
+  const resume = runInNewContext('(' + source.match(/function resumeWorkspace[\s\S]*?\n  \}/)[0] + ')', scope);
+  assert.equal(resume('sandbox'),false);
+  Object.assign(app,{mode:'sandbox',board:{lx:1,ln:2,rn:5},history:[{lx:1,ln:2,rn:0}],sound:false});
+  assert.equal(resume('sandbox'),true);
+  assert.equal(resume('level-0'),true);
+  assert.equal(app.history[0].ln,2);
+  assert.equal(app.sound,false);
+  assert.equal(resume('sandbox'),true);
+  assert.equal(app.board.rn,5);
+  assert.equal(app.history.pop().rn,0);
+});
