@@ -98,7 +98,8 @@ const messages = {
     "shareInvalid": "Build a balanced equation with x before sharing.",
     "sameCount": "Balanced, but x counts must differ · {n}x = {n}x",
     "needBalanceToSolve": "Balance both sides with at least one x before solving.",
-    "solveHintSandbox": "Apply the same operation to both sides to find x."
+    "solveHintSandbox": "Apply the same operation to both sides to find x.",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -197,7 +198,8 @@ const messages = {
     "shareInvalid": "請先擺出平衡且含未知數 x 的方程式再分享。",
     "sameCount": "已平衡，兩側 x 數量須不同 · {n}x = {n}x",
     "needBalanceToSolve": "請先讓兩側平衡並放入 x 再開始解題。",
-    "solveHintSandbox": "兩側同步加減或平分，算出 x 是多少。"
+    "solveHintSandbox": "兩側同步加減或平分，算出 x 是多少。",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -296,7 +298,8 @@ const messages = {
     "shareInvalid": "请先摆出平衡且含未知数 x 的方程再分享。",
     "sameCount": "已平衡，两侧 x 数量须不同 · {n}x = {n}x",
     "needBalanceToSolve": "请先让两侧平衡并放入 x 再开始解题。",
-    "solveHintSandbox": "两侧同步加减或平分，算出 x 是多少。"
+    "solveHintSandbox": "两侧同步加减或平分，算出 x 是多少。",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -395,7 +398,8 @@ const messages = {
     "shareInvalid": "共有する前に、x を含めて左右をつり合わせてください。",
     "sameCount": "つり合っていますが、左右の x の個数を変えてください · {n}x = {n}x",
     "needBalanceToSolve": "解く前に x を置き、左右をつり合わせてください。",
-    "solveHintSandbox": "両辺に同じ操作をして x の値を求めましょう。"
+    "solveHintSandbox": "両辺に同じ操作をして x の値を求めましょう。",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -494,7 +498,8 @@ const messages = {
     "shareInvalid": "공유하기 전에 x가 포함된 균형 방정식을 만드세요.",
     "sameCount": "균형이지만 양쪽 x 개수는 달라야 합니다 · {n}x = {n}x",
     "needBalanceToSolve": "풀기 전에 x를 놓고 양쪽 무게를 맞추세요.",
-    "solveHintSandbox": "양쪽에 같은 연산을 적용해 x를 구해 보세요."
+    "solveHintSandbox": "양쪽에 같은 연산을 적용해 x를 구해 보세요.",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -593,7 +598,8 @@ const messages = {
     "shareInvalid": "Crea una ecuación equilibrada con x antes de compartir.",
     "sameCount": "En equilibrio, pero las cantidades de x deben diferir · {n}x = {n}x",
     "needBalanceToSolve": "Equilibra ambos lados con al menos una x antes de resolver.",
-    "solveHintSandbox": "Aplica la misma operación en ambos lados para hallar x."
+    "solveHintSandbox": "Aplica la misma operación en ambos lados para hallar x.",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -692,7 +698,8 @@ const messages = {
     "shareInvalid": "Monte uma equação equilibrada com x antes de compartilhar.",
     "sameCount": "Em equilíbrio, mas as quantidades de x devem ser diferentes · {n}x = {n}x",
     "needBalanceToSolve": "Equilibre os dois lados com pelo menos um x antes de resolver.",
-    "solveHintSandbox": "Aplique a mesma operação nos dois lados para descobrir x."
+    "solveHintSandbox": "Aplique a mesma operação nos dois lados para descobrir x.",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -791,7 +798,8 @@ const messages = {
     "shareInvalid": "Créez une équation équilibrée avec x avant de partager.",
     "sameCount": "Équilibre atteint, mais il faut des nombres de x différents · {n}x = {n}x",
     "needBalanceToSolve": "Équilibrez les deux plateaux avec au moins un x avant de résoudre.",
-    "solveHintSandbox": "Appliquez la même opération des deux côtés pour trouver x."
+    "solveHintSandbox": "Appliquez la même opération des deux côtés pour trouver x.",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -890,7 +898,8 @@ const messages = {
     "shareInvalid": "Stelle vor dem Teilen eine ausgeglichene Gleichung mit x auf.",
     "sameCount": "Gleichgewicht, aber die Anzahl der x muss verschieden sein · {n}x = {n}x",
     "needBalanceToSolve": "Bringe beide Seiten mit mindestens einem x ins Gleichgewicht.",
-    "solveHintSandbox": "Wende auf beiden Seiten dieselbe Rechenart an, um x zu finden."
+    "solveHintSandbox": "Wende auf beiden Seiten dieselbe Rechenart an, um x zu finden.",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -989,7 +998,8 @@ const messages = {
     "shareInvalid": "Crea un’equazione in equilibrio con x prima di condividere.",
     "sameCount": "In equilibrio, ma il numero di x deve essere diverso · {n}x = {n}x",
     "needBalanceToSolve": "Equilibra entrambi i piatti con almeno una x prima di risolvere.",
-    "solveHintSandbox": "Applica la stessa operazione su entrambi i lati per trovare x."
+    "solveHintSandbox": "Applica la stessa operazione su entrambi i lati per trovare x.",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -1088,7 +1098,8 @@ const messages = {
     "shareInvalid": "Перед отправкой составьте уравновешенное уравнение с x.",
     "sameCount": "Равновесие, но число x должно различаться · {n}x = {n}x",
     "needBalanceToSolve": "Уравновесьте обе чаши хотя бы с одним x перед решением.",
-    "solveHintSandbox": "Выполняйте одинаковые действия с обеими чашами, чтобы найти x."
+    "solveHintSandbox": "Выполняйте одинаковые действия с обеими чашами, чтобы найти x.",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -1187,7 +1198,8 @@ const messages = {
     "shareInvalid": "Paylaşmadan önce x içeren dengeli bir denklem kurun.",
     "sameCount": "Dengede, ancak x sayıları farklı olmalı · {n}x = {n}x",
     "needBalanceToSolve": "Çözmeden önce en az bir x koyup iki kefeyi dengeleyin.",
-    "solveHintSandbox": "x değerini bulmak için iki tarafa da aynı işlemi uygulayın."
+    "solveHintSandbox": "x değerini bulmak için iki tarafa da aynı işlemi uygulayın.",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1286,7 +1298,8 @@ const messages = {
     "shareInvalid": "كوّن معادلة متوازنة تحتوي على x قبل المشاركة.",
     "sameCount": "متوازن، لكن يجب أن يختلف عدد x في الجانبين · {n}x = {n}x",
     "needBalanceToSolve": "وازن الكفتين بوجود x واحدة على الأقل قبل بدء الحل.",
-    "solveHintSandbox": "طبّق العملية نفسها على الطرفين لإيجاد قيمة x."
+    "solveHintSandbox": "طبّق العملية نفسها على الطرفين لإيجاد قيمة x.",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1385,7 +1398,8 @@ const messages = {
     "shareInvalid": "साझा करने से पहले x के साथ संतुलित समीकरण बनाएँ।",
     "sameCount": "संतुलित है, लेकिन दोनों ओर x की संख्या अलग होनी चाहिए · {n}x = {n}x",
     "needBalanceToSolve": "हल शुरू करने से पहले कम से कम एक x रखकर दोनों पलड़े संतुलित करें।",
-    "solveHintSandbox": "x का मान निकालने के लिए दोनों तरफ़ एक ही क्रिया करें।"
+    "solveHintSandbox": "x का मान निकालने के लिए दोनों तरफ़ एक ही क्रिया करें।",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1484,7 +1498,8 @@ const messages = {
     "shareInvalid": "শেয়ার করার আগে x-সহ একটি ভারসাম্যপূর্ণ সমীকরণ তৈরি করুন।",
     "sameCount": "ভারসাম্য আছে, তবে দুই পাশে x এর সংখ্যা আলাদা হতে হবে · {n}x = {n}x",
     "needBalanceToSolve": "সমাধান শুরুর আগে অন্তত একটি x রেখে দুই পাশ সমান করুন।",
-    "solveHintSandbox": "x বের করতে দুই পাশে একই কাজ করুন।"
+    "solveHintSandbox": "x বের করতে দুই পাশে একই কাজ করুন।",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1583,7 +1598,8 @@ const messages = {
     "shareInvalid": "Susun persamaan seimbang dengan x sebelum membagikan.",
     "sameCount": "Seimbang, tetapi jumlah x harus berbeda · {n}x = {n}x",
     "needBalanceToSolve": "Seimbangkan kedua sisi dengan minimal satu x sebelum memecahkan.",
-    "solveHintSandbox": "Lakukan operasi yang sama di kedua sisi untuk menemukan x."
+    "solveHintSandbox": "Lakukan operasi yang sama di kedua sisi untuk menemukan x.",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1682,7 +1698,8 @@ const messages = {
     "shareInvalid": "Hãy xếp phương trình cân bằng có x trước khi chia sẻ.",
     "sameCount": "Đã cân bằng, nhưng số lượng x ở hai bên phải khác nhau · {n}x = {n}x",
     "needBalanceToSolve": "Hãy làm cân bằng hai đĩa cân và có ít nhất một x trước khi giải.",
-    "solveHintSandbox": "Thực hiện cùng một phép tính ở cả hai bên để tìm x."
+    "solveHintSandbox": "Thực hiện cùng một phép tính ở cả hai bên để tìm x.",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1781,7 +1798,8 @@ const messages = {
     "shareInvalid": "กรุณาจัดสมการให้สมดุลและมี x ก่อนแชร์",
     "sameCount": "สมดุลแล้ว แต่จำนวน x สองข้างต้องต่างกัน · {n}x = {n}x",
     "needBalanceToSolve": "กรุณาวาง x และทำให้ทั้งสองข้างสมดุลก่อนเริ่มแก้โจทย์",
-    "solveHintSandbox": "ทำวิธีเดียวกันทั้งสองข้างเพื่อหาค่า x"
+    "solveHintSandbox": "ทำวิธีเดียวกันทั้งสองข้างเพื่อหาค่า x",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
